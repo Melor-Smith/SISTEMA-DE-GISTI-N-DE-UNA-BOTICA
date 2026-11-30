@@ -1,1 +1,87 @@
-# SISTEMA-DE-GISTI-N-DE-UNA-BOTICA
+# Sistema de gestión de una botica – Botica Brisas
+
+Proyecto del curso **Diseño de Base de Datos** (FIIS – UNAS, ciclo IV): base de datos de inventario y ventas en PostgreSQL 18 y su backend en Laravel 12.
+
+## Contenido
+
+| Carpeta | Qué hay |
+|---|---|
+| `db/` | Scripts de la base de datos (versión 5.1) y baterías de pruebas. |
+| `backend/` | API REST en Laravel 12 con arquitectura por capas. Ver [backend/README.md](backend/README.md). |
+| `informe/` | Informe del curso (`Informe_Botica_Brisas_v5.docx` y `.pdf`). |
+| `diagramas/` | Diagramas E-R (por área y consolidado) y diagramas de flujo de los disparadores. |
+| `prototipos/` | Pantallas de Figma de la aplicación web (material del sistema, fuera del informe). |
+| `referencias/` | Entregable 2 anterior (versión 4). |
+
+## Base de datos
+
+### Scripts
+
+| Script | Contenido |
+|---|---|
+| `01_tablas.sql` | 17 tablas, restricciones, disparadores y el procedimiento `sp_cerrar_mes` |
+| `02_datos.sql` | Datos de prueba de agosto a noviembre de 2026 |
+| `03_vistas.sql` | 10 vistas (stock, kárdex, valorización, ganancias, promociones) |
+| `04_roles.sql` | Roles `rol_dueno` (administrador), `rol_recepcionista` (vendedor) y el usuario de conexión `app_web` |
+| `05_pruebas.sql` | Pruebas del equipo (no forma parte de la carga) |
+| `06_mejoras.sql` | Versión 5.1: corrige los 7 puntos de mejora de la sección 9.3 del informe y agrega los permisos que necesita el rol vendedor |
+| `pruebas_informe.sql` | 39 pruebas, cada una dentro de `BEGIN … ROLLBACK` (no forma parte de la carga) |
+
+### Cómo crearla
+
+Conectado como `postgres` (psql o pgAdmin):
+
+```sql
+CREATE DATABASE botica_brisas ENCODING 'UTF8';
+ALTER DATABASE botica_brisas SET timezone TO 'America/Lima';
+```
+
+Luego, en ese orden. El 05 se omite porque es de pruebas:
+
+```bash
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/01_tablas.sql
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/02_datos.sql
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/03_vistas.sql
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/04_roles.sql
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/06_mejoras.sql
+```
+
+En Windows, antes de ejecutar psql, usa `set PGCLIENTENCODING=UTF8` para que las tildes se carguen bien.
+
+Resultado esperado: **18 tablas, 10 vistas y 17 disparadores**.
+
+### Mejoras de la versión 5.1 (`06_mejoras.sql`)
+
+| | Mejora |
+|---|---|
+| M1 | El precio escrito a mano debe estar entre el costo y el precio de lista |
+| M2 | No se agregan líneas a una venta de un mes cerrado |
+| M3 | La fecha de la venta la pone la base (`now()`) y no puede ser futura |
+| M4 | El historial de precios guarda qué empleado hizo el cambio |
+| M5 | Todo movimiento de inventario lleva motivo |
+| M6 | `v_ganancia_promocion` ya no pierde las promociones con ventas anuladas |
+| M7 | Los cambios de vencimiento quedan en `historial_vencimiento` |
+| P1, P2 | El vendedor puede registrar lotes nuevos y leer el precio aplicado en cada venta |
+
+## Backend
+
+```bash
+cd backend
+composer install
+cp .env.example .env           # completar DB_PASSWORD (usuario app_web)
+php artisan key:generate
+php artisan botica:claves      # contraseñas reales para las cuentas de prueba
+php artisan serve              # http://localhost:8000
+```
+
+Pruebas automáticas: `composer test`. Usan una copia (`botica_brisas_test`) y nunca la base real.
+
+### Usuarios de prueba
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `duena` | `Duena#2026` | Administrador |
+| `ltorres` | `Torres#2026` | Vendedor |
+| `mrios` | `Rios#2026` | Vendedor |
+
+Son solo para desarrollo: cámbialas antes de cargar datos reales.
