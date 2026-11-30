@@ -1,0 +1,68 @@
+<?php
+
+// Mensajes de validación en español (solo las reglas que usa la API).
+return [
+    'array' => 'El campo :attribute debe ser una lista.',
+    'between' => [
+        'numeric' => 'El campo :attribute debe estar entre :min y :max.',
+    ],
+    'boolean' => 'El campo :attribute debe ser verdadero o falso.',
+    'date_format' => 'El campo :attribute debe tener el formato :format.',
+    'gt' => [
+        'numeric' => 'El campo :attribute debe ser mayor que :value.',
+    ],
+    'in' => 'El valor de :attribute no es válido.',
+    'integer' => 'El campo :attribute debe ser un número entero.',
+    'max' => [
+        'array' => 'El campo :attribute no debe tener más de :max elementos.',
+        'numeric' => 'El campo :attribute no debe ser mayor que :max.',
+        'string' => 'El campo :attribute no debe tener más de :max caracteres.',
+    ],
+    'min' => [
+        'array' => 'El campo :attribute debe tener al menos :min elemento(s).',
+        'numeric' => 'El campo :attribute debe ser al menos :min.',
+        'string' => 'El campo :attribute debe tener al menos :min caracteres.',
+    ],
+    'numeric' => 'El campo :attribute debe ser un número.',
+    'prohibited' => 'El campo :attribute no se puede enviar.',
+    'prohibited_unless' => 'El campo :attribute solo se envía cuando :other es :values.',
+    'regex' => 'El formato de :attribute no es válido.',
+    'required' => 'El campo :attribute es obligatorio.',
+    'required_if' => 'El campo :attribute es obligatorio cuando :other es :value.',
+    'required_without' => 'El campo :attribute es obligatorio cuando no se envía :values.',
+    'size' => [
+        'string' => 'El campo :attribute debe tener :size caracteres.',
+    ],
+    'string' => 'El campo :attribute debe ser texto.',
+
+    'attributes' => [
+        'usuario' => 'usuario',
+        'clave' => 'contraseña',
+        'tipo_comprobante' => 'tipo de comprobante',
+        'numero_comprobante' => 'número de comprobante',
+        'documento_cliente' => 'documento del cliente',
+        'lineas' => 'líneas',
+        'lineas.*.id_lote' => 'lote',
+        'lineas.*.cantidad' => 'cantidad',
+        'lineas.*.precio_unitario' => 'precio unitario',
+        'lineas.*.id_producto' => 'producto',
+        'lineas.*.numero_lote' => 'número de lote',
+        'lineas.*.fecha_vencimiento' => 'fecha de vencimiento',
+        'lineas.*.cantidad_recibida' => 'cantidad recibida',
+        'lineas.*.costo_unitario' => 'costo unitario',
+        'id_proveedor' => 'proveedor',
+        'numero_documento' => 'número de documento',
+        'fecha_recepcion' => 'fecha de recepción',
+        'id_lote' => 'lote',
+        'tipo_movimiento' => 'tipo de movimiento',
+        'id_recepcion' => 'recepción de origen',
+        'motivo' => 'motivo',
+        'tipo_descuento' => 'tipo de descuento',
+        'fecha_inicio' => 'fecha de inicio',
+        'fecha_fin' => 'fecha de fin',
+        'precio_venta' => 'precio de venta',
+        'margen_objetivo' => 'margen objetivo',
+        'costo_promedio' => 'costo promedio',
+        'anio' => 'año',
+    ],
+];
