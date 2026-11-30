@@ -1,6 +1,21 @@
 # Sistema de gestión de una botica – Botica Brisas
 
-Proyecto del curso **Diseño de Base de Datos** (FIIS – UNAS, ciclo IV): base de datos de inventario y ventas en PostgreSQL 18 y su backend en Laravel 12.
+Proyecto del curso **Diseño de Base de Datos** (FIIS – UNAS, ciclo IV): base de datos de inventario y ventas en PostgreSQL 18, backend en Laravel 12 y aplicación web en Vue 3.
+
+## Abrir el sistema
+
+Con la base `botica_brisas` creada (ver más abajo):
+
+```bash
+cd frontend && npm install && npm run build      # compila la aplicación web
+cd ../backend && composer install                # la primera vez: copiar .env.example a .env y completarlo
+php artisan serve                                # abrir http://localhost:8000
+```
+
+| Dirección | Qué es |
+|---|---|
+| http://localhost:8000 | La aplicación de la botica (login, ventas, inventario, reportes…) |
+| http://localhost:8000/api-info | Página técnica: estado de la API, rutas y probador |
 
 ## Contenido
 
@@ -8,6 +23,7 @@ Proyecto del curso **Diseño de Base de Datos** (FIIS – UNAS, ciclo IV): base 
 |---|---|
 | `db/` | Scripts de la base de datos (versión 5.1) y baterías de pruebas. |
 | `backend/` | API REST en Laravel 12 con arquitectura por capas. Ver [backend/README.md](backend/README.md). |
+| `frontend/` | Aplicación web en Vue 3 basada en los prototipos. Ver [frontend/README.md](frontend/README.md). |
 | `informe/` | Informe del curso (`Informe_Botica_Brisas_v5.docx` y `.pdf`). |
 | `diagramas/` | Diagramas E-R (por área y consolidado) y diagramas de flujo de los disparadores. |
 | `prototipos/` | Pantallas de Figma de la aplicación web (material del sistema, fuera del informe). |

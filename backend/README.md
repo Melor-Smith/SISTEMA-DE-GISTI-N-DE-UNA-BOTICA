@@ -112,6 +112,11 @@ php artisan serve             # http://localhost:8000
 
 Prueba de salud: `GET http://localhost:8000/api/salud`.
 
+Además de la API, Laravel sirve:
+
+- `/` y `/app/...`: la aplicación web de `../frontend`, una vez compilada con `npm run build`.
+- `/api-info`: una página técnica con el estado de la API, las rutas por rol y un probador (este último solo con `APP_ENV=local`).
+
 ### Usuarios de prueba
 
 | Usuario | Contraseña | Rol |

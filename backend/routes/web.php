@@ -3,11 +3,29 @@
 use Illuminate\Support\Facades\Route;
 
 /*
-| Página de inicio del backend: estado de la API, rutas por rol y, solo en
-| desarrollo (APP_ENV=local), un probador para iniciar sesión con las
-| cuentas de prueba y ver las respuestas reales.
+| /          -> la aplicación web
+| /app/...   -> el frontend Vue: cualquier ruta interna devuelve su index.html,
+|               compilado en public/recursos-app (ver frontend/vite.config.js)
+| /api-info  -> página técnica: estado de la API, rutas por rol y probador
 */
-Route::get('/', function () {
+
+Route::redirect('/', '/app');
+
+Route::get('/app/{ruta?}', function () {
+    $indice = public_path('recursos-app/index.html');
+    if (! file_exists($indice)) {
+        return response(
+            '<h2 style="font-family:sans-serif">Falta compilar el frontend</h2>'.
+            '<p style="font-family:sans-serif">Ejecute <code>cd frontend &amp;&amp; npm install &amp;&amp; npm run build</code> '.
+            'y recargue. La API sigue disponible en <a href="/api-info">/api-info</a>.</p>',
+            503
+        );
+    }
+
+    return response()->file($indice, ['Cache-Control' => 'no-cache']);
+})->where('ruta', '.*');
+
+Route::get('/api-info', function () {
     $rutas = collect(Route::getRoutes()->getRoutes())
         ->filter(fn ($r) => str_starts_with($r->uri(), 'api/'))
         ->map(function ($r) {

@@ -7,6 +7,9 @@
 node_modules/
 vendor/
 
+# Frontend compilado (se genera con: cd frontend && npm run build)
+backend/public/recursos-app/
+
 # Registros y archivos temporales
 *.log
 logs/

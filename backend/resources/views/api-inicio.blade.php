@@ -33,8 +33,9 @@
         td code { font-family: Consolas, "Courier New", monospace; font-size: 12.5px; }
         .metodo { font-family: Consolas, monospace; font-size: 11px; font-weight: 700; color: var(--primario); white-space: nowrap; }
         .grupo { margin: 18px 0 6px; font-size: 13px; font-weight: 700; }
-        .columnas { columns: 2; column-gap: 28px; }
-        .columnas table { break-inside: avoid; }
+        .columnas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
+        .columnas .grupo { margin-top: 0; }
+        .abrir-app { color: #fff; background: rgba(255,255,255,.15); padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 14px; margin-left: auto; }
         label { font-size: 12px; color: var(--gris); display: block; margin-bottom: 4px; }
         input, select { width: 100%; padding: 9px 10px; border: 1px solid var(--linea); border-radius: 8px; font-size: 14px; background: #FBFCFC; }
         .fila { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-bottom: 12px; }
@@ -47,7 +48,7 @@
         pre { background: var(--codigo-bg); color: var(--codigo); border-radius: 10px; padding: 14px; font-size: 12.5px; max-height: 420px; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
         .sesion { font-size: 13px; margin-bottom: 12px; }
         .nota { font-size: 12px; color: var(--gris); margin-top: 10px; }
-        @media (max-width: 900px) { main { grid-template-columns: 1fr; } .columnas { columns: 1; } }
+        @media (max-width: 900px) { main { grid-template-columns: 1fr; } .columnas { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -55,8 +56,9 @@
     <div class="cruz">✚</div>
     <div>
         <h1>Botica Brisas API</h1>
-        <p>Backend Laravel 12 · Inventario y ventas sobre PostgreSQL 18 · Esta es la API: las pantallas las consume el frontend.</p>
+        <p>Backend Laravel 12 · Inventario y ventas sobre PostgreSQL 18 · Página técnica para el equipo de desarrollo.</p>
     </div>
+    <a class="abrir-app" href="/app">Abrir la aplicación →</a>
 </header>
 
 <main>
@@ -136,6 +138,7 @@
         <p class="sub">Agrupadas por quién puede usarlas. PostgreSQL vuelve a revisar los permisos en cada operación.</p>
         <div class="columnas">
         @foreach ($rutas as $acceso => $lista)
+            <div>
             <div class="grupo">
                 {{ $acceso }}
                 <span class="badge {{ $acceso === 'Pública' ? 'ok' : ($acceso === 'Administrador' ? 'error' : 'alerta') }}">{{ count($lista) }}</span>
@@ -148,6 +151,7 @@
                 @endforeach
                 </tbody>
             </table>
+            </div>
         @endforeach
         </div>
     </section>
