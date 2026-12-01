@@ -45,10 +45,11 @@ php artisan serve                                # abrir http://localhost:8000
 | `01_tablas.sql` | 17 tablas, restricciones, disparadores y el procedimiento `sp_cerrar_mes` |
 | `02_datos.sql` | Datos de prueba de agosto a noviembre de 2026 |
 | `03_vistas.sql` | 10 vistas (stock, kárdex, valorización, ganancias, promociones) |
-| `04_roles.sql` | Roles `rol_dueno` (administrador), `rol_recepcionista` (vendedor) y el usuario de conexión `app_web` |
+| `04_roles.sql` | Roles `rol_dueno` (administrador), `rol_recepcionista` (técnico) y el usuario de conexión `app_web` |
 | `05_pruebas.sql` | Pruebas del equipo (no forma parte de la carga) |
-| `06_mejoras.sql` | Versión 5.1: corrige los 7 puntos de mejora de la sección 9.3 del informe y agrega los permisos que necesita el rol vendedor |
-| `pruebas_informe.sql` | 39 pruebas, cada una dentro de `BEGIN … ROLLBACK` (no forma parte de la carga) |
+| `06_mejoras.sql` | Versión 5.1: corrige los 7 puntos de mejora de la sección 9.3 del informe y agrega los permisos que necesita el rol técnico |
+| `07_tecnico.sql` | Versión 5.2: rol Técnico (bajas, ajustes y proveedores) y seguridad por filas: el técnico solo ve sus ventas del día |
+| `pruebas_informe.sql` | 42 pruebas, cada una dentro de `BEGIN … ROLLBACK` (no forma parte de la carga) |
 
 ### Cómo crearla con Docker (recomendado)
 
@@ -58,7 +59,7 @@ php artisan serve                                # abrir http://localhost:8000
 La primera vez el contenedor **`botica-brisas-db`** (PostgreSQL 18) crea la base `botica_brisas` y hace lo siguiente:
 
 - Fija la zona horaria en America/Lima.
-- Ejecuta 01 → 02 → 03 → 04 → 06.
+- Ejecuta 01 → 02 → 03 → 04 → 06 → 07.
 - Pone la clave de `app_web`.
 
 Los datos quedan en el volumen `botica-brisas_datos_botica`.
@@ -97,11 +98,12 @@ psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/02_datos.sql
 psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/03_vistas.sql
 psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/04_roles.sql
 psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/06_mejoras.sql
+psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/07_tecnico.sql
 ```
 
 En Windows, antes de ejecutar psql, usa `set PGCLIENTENCODING=UTF8` para que las tildes se carguen bien. Después cambia en `backend/.env` el puerto (`DB_PORT=5432`) y la clave de `app_web`.
 
-Resultado esperado: **18 tablas, 10 vistas y 17 disparadores**.
+Resultado esperado: **18 tablas, 10 vistas, 18 disparadores y 6 políticas de seguridad por filas**.
 
 ### Mejoras de la versión 5.1 (`06_mejoras.sql`)
 
@@ -114,7 +116,7 @@ Resultado esperado: **18 tablas, 10 vistas y 17 disparadores**.
 | M5 | Todo movimiento de inventario lleva motivo |
 | M6 | `v_ganancia_promocion` ya no pierde las promociones con ventas anuladas |
 | M7 | Los cambios de vencimiento quedan en `historial_vencimiento` |
-| P1, P2 | El vendedor puede registrar lotes nuevos y leer el precio aplicado en cada venta |
+| P1, P2 | El técnico puede registrar lotes nuevos y leer el precio aplicado en cada venta |
 
 ## Backend
 
@@ -129,12 +131,21 @@ php artisan serve              # http://localhost:8000
 
 Pruebas automáticas: `composer test`. Usan una copia (`botica_brisas_test`) y nunca la base real.
 
+### Roles
+
+| Rol | Valor en `usuario.rol` | Rol de PostgreSQL | Qué hace |
+|---|---|---|---|
+| **Administrador** | `DUENO` | `rol_dueno` | Ve todas las ventas y todos los reportes (ganancias, valorización, cierres); crea usuarios y les asigna rol; precios, promociones, anulaciones y devoluciones al proveedor |
+| **Técnico** | `RECEPCIONISTA` | `rol_recepcionista` | Registra las entregas (ventas) y las compras (recepciones); consulta productos, stock y kárdex; registra bajas, ajustes y proveedores. Solo ve **sus ventas del día** y no ve costos ni ganancias |
+
+PostgreSQL hace cumplir estos permisos con `GRANT`, disparadores y seguridad por filas (`07_tecnico.sql`), no solo la aplicación.
+
 ### Usuarios de prueba
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `duena` | `Duena#2026` | Administrador |
-| `ltorres` | `Torres#2026` | Vendedor |
-| `mrios` | `Rios#2026` | Vendedor |
+| `ltorres` | `Torres#2026` | Técnico |
+| `mrios` | `Rios#2026` | Técnico |
 
 Son solo para desarrollo: cámbialas antes de cargar datos reales.

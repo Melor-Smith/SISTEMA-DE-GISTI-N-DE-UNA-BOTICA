@@ -7,7 +7,7 @@ API REST de inventario y ventas de la Botica Brisas sobre la base de datos Postg
 Las reglas de negocio ya están en PostgreSQL: disparadores, `CHECK`, `UNIQUE`, vistas y permisos por rol. El backend **no las vuelve a programar**:
 
 - El stock (`lote.stock_actual`) y el costo promedio (`producto.costo_promedio`) solo los cambian los disparadores. El backend nunca hace `UPDATE` sobre ellos.
-- Al vender, cada línea se inserta con `precio_unitario = NULL`. El disparador pone el precio de lista o la promoción vigente, congela el costo y descuenta el stock. Solo se envía un precio si el vendedor escribe un descuento manual, y la base lo limita entre el costo y el precio de lista.
+- Al vender, cada línea se inserta con `precio_unitario = NULL`. El disparador pone el precio de lista o la promoción vigente, congela el costo y descuenta el stock. Solo se envía un precio si el técnico escribe un descuento manual, y la base lo limita entre el costo y el precio de lista.
 - Las ganancias salen siempre de las vistas (`v_ganancia_venta`, `v_ganancia_mensual`, `v_ganancia_anual`, `v_ganancia_promocion`).
 - Las ventas no se borran: se anulan. Los meses se cierran con `CALL sp_cerrar_mes(...)`.
 - Cuando PostgreSQL rechaza algo, el usuario recibe el mensaje de la base (por ejemplo, `RN-08: el lote 1 tiene 0 unidades y se intenta vender 5`).
@@ -57,7 +57,7 @@ PostgreSQL 18 (reglas de negocio, disparadores, vistas, permisos)
 | `app/Services` | Un servicio por módulo |
 | `app/Repositories` | Un repositorio por módulo, con el SQL |
 | `app/Support/BaseDatos` | `ContextoBaseDatos` y `TraductorErroresBD` |
-| `app/Enums/Rol.php` | Roles `DUENO` (Administrador) y `RECEPCIONISTA` (Vendedor) |
+| `app/Enums/Rol.php` | Roles `DUENO` (Administrador) y `RECEPCIONISTA` (Técnico) |
 | `app/Models/Usuario.php` | Solo para la autenticación de Laravel (tabla `usuario`) |
 | `app/Console/Commands` | `botica:claves` y `botica:crear-bd-pruebas` |
 
@@ -68,7 +68,7 @@ No se usan migraciones ni Eloquent para los datos: la estructura la definen los 
 | Rol en la app | Valor en `usuario.rol` | Rol de PostgreSQL | Puede |
 |---|---|---|---|
 | Administrador | `DUENO` | `rol_dueno` | Todo: catálogo, precios, promociones, movimientos, anulaciones, usuarios, reportes y cierres |
-| Vendedor | `RECEPCIONISTA` | `rol_recepcionista` | Vender, recibir mercadería y consultar stock, lotes, kárdex y promociones. No ve costos ni ganancias |
+| Técnico | `RECEPCIONISTA` | `rol_recepcionista` | Registrar ventas (entregas) y recepciones (compras), bajas, ajustes y proveedores; consultar stock, lotes, kárdex y promociones. Solo ve sus ventas del día (seguridad por filas, `db/07_tecnico.sql`). No ve costos ni ganancias |
 
 - La aplicación se conecta como **`app_web`**: un usuario `NOINHERIT` que, sin rol, solo puede leer la tabla `usuario` para el login.
 - En **cada transacción** ejecuta `SET LOCAL ROLE rol_dueno` o `SET LOCAL ROLE rol_recepcionista`, según el rol de la cuenta. Usa `SET LOCAL` y no `SET`, para que una conexión reutilizada no herede el rol. Así es PostgreSQL quien rechaza lo que el rol no puede hacer, aunque la aplicación tenga un error.
@@ -122,8 +122,8 @@ Además de la API, Laravel sirve:
 | Usuario | Contraseña | Rol |
 |---|---|---|
 | `duena` | `Duena#2026` | Administrador |
-| `ltorres` | `Torres#2026` | Vendedor |
-| `mrios` | `Rios#2026` | Vendedor |
+| `ltorres` | `Torres#2026` | Técnico |
+| `mrios` | `Rios#2026` | Técnico |
 
 Son solo para desarrollo: cámbialas antes de usar datos reales (`PUT /api/usuarios/{id}/clave` o `php artisan botica:claves --usuario=duena=OtraClave123`).
 
@@ -166,7 +166,7 @@ Todos los errores son JSON con un campo `mensaje` que se puede mostrar al usuari
 | GET | `/salud` | Estado del servicio y zona horaria de la base |
 | POST | `/auth/login` | Inicio de sesión |
 
-**Con sesión (Administrador y Vendedor)**
+**Con sesión (Administrador y Técnico)**
 
 | Método | Ruta | Descripción |
 |---|---|---|
@@ -179,7 +179,7 @@ Todos los errores son JSON con un campo `mensaje` que se puede mostrar al usuari
 | GET | `/lotes?q=` | Buscar lotes (para el kárdex) |
 | GET | `/lotes/vendibles?q=` | Lotes con stock y sin vencer. `sugerido = true` marca el que vence antes |
 | GET | `/lotes/{codigo_lote}/kardex` | Kárdex del lote (por ejemplo, `PAR500-L2401`) |
-| GET | `/ventas?desde=&hasta=&estado=` | Ventas con total |
+| GET | `/ventas?desde=&hasta=&estado=` | Ventas con total (el Técnico recibe solo las suyas del día) |
 | GET | `/ventas/siguiente-numero?tipo=BOLETA` | Número sugerido de comprobante |
 | GET | `/ventas/{id}` | Venta con sus líneas (precio de lista, precio cobrado y promoción) |
 | POST | `/ventas` | Registrar venta (una transacción) |
@@ -187,6 +187,8 @@ Todos los errores son JSON con un campo `mensaje` que se puede mostrar al usuari
 | GET | `/recepciones/{id}` | Recepción con sus líneas |
 | POST | `/recepciones` | Registrar recepción (lote existente o nuevo). Devuelve `avisos_precio` si un precio subió |
 | GET | `/promociones/vigentes` | Promociones de hoy |
+| POST | `/movimientos` | Bajas y ajustes `ENTRADA`/`SALIDA`, con motivo. La devolución al proveedor solo la acepta la base para el Administrador |
+| POST | `/proveedores` | Alta de proveedor (`ruc`, `razon_social`) |
 
 **Solo Administrador**
 
@@ -200,7 +202,7 @@ Todos los errores son JSON con un campo `mensaje` que se puede mostrar al usuari
 | PUT | `/lotes/{id}/vencimiento` | Corregir un vencimiento (queda en el historial) |
 | POST | `/ventas/{id}/anular` | Anular con `{ "motivo" }` |
 | GET | `/recepciones/{id}/devolvibles` | Lotes de la recepción y cuánto se puede devolver |
-| GET, POST | `/movimientos` | Bajas, devoluciones (`id_recepcion`) y ajustes `ENTRADA`/`SALIDA`, siempre con motivo |
+| GET | `/movimientos` | Historial de bajas, devoluciones y ajustes |
 | GET, POST | `/promociones` | Listar y crear (`categorias` y/o `productos`) |
 | PUT | `/promociones/{id}` | Cambiar nombre o fecha de fin |
 | POST | `/promociones/{id}/cancelar` | Cancelar |
@@ -248,7 +250,7 @@ Todos los errores son JSON con un campo `mensaje` que se puede mostrar al usuari
 composer test
 ```
 
-Recrea la base **`botica_brisas_test`** desde los scripts de `../db`, con el superusuario configurado en `DB_ADMIN_*`, y corre 31 pruebas de PHPUnit. Cubren:
+Recrea la base **`botica_brisas_test`** desde los scripts de `../db`, con el superusuario configurado en `DB_ADMIN_*`, y corre 35 pruebas de PHPUnit. Cubren:
 
 - Inicio de sesión y roles.
 - Ventas: precio de lista y promoción, `RN-08`, precio manual, factura sin RUC, comprobante repetido y anulación.

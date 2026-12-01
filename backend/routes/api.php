@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/salud', [InicioController::class, 'salud']);
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:6,1');
 
-// ---------- Con sesión (administrador y vendedor) ----------
+// ---------- Con sesión (administrador y técnico) ----------
 Route::middleware(['auth:sanctum', 'cuenta.activa'])->group(function () {
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::get('/auth/sesion', [AuthController::class, 'sesion']);
@@ -48,6 +48,10 @@ Route::middleware(['auth:sanctum', 'cuenta.activa'])->group(function () {
 
     Route::get('/promociones/vigentes', [PromocionController::class, 'vigentes']);
 
+    // Bajas y ajustes (la devolución al proveedor la limita la base al administrador)
+    Route::post('/movimientos', [RecepcionController::class, 'registrarMovimiento']);
+    Route::post('/proveedores', [CatalogoController::class, 'crearProveedor']);
+
     // ---------- Solo administrador (rol DUENO) ----------
     Route::middleware('rol:DUENO')->group(function () {
         $entidades = array_keys(CatalogoRepository::ENTIDADES);
@@ -64,7 +68,6 @@ Route::middleware(['auth:sanctum', 'cuenta.activa'])->group(function () {
 
         Route::get('/recepciones/{id}/devolvibles', [RecepcionController::class, 'devolvibles'])->whereNumber('id');
         Route::get('/movimientos', [RecepcionController::class, 'movimientos']);
-        Route::post('/movimientos', [RecepcionController::class, 'registrarMovimiento']);
 
         Route::get('/promociones', [PromocionController::class, 'index']);
         Route::post('/promociones', [PromocionController::class, 'store']);

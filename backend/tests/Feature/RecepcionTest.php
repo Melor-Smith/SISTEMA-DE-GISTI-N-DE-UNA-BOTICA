@@ -7,7 +7,7 @@ use Tests\TestCase;
 /** Lote usado: 7 (NAP550-NP1204, stock 4, costo 28,00, precio 38,00). */
 class RecepcionTest extends TestCase
 {
-    public function test_el_vendedor_recibe_un_lote_nuevo_y_uno_existente_y_ve_el_aviso_de_precio(): void
+    public function test_el_tecnico_recibe_un_lote_nuevo_y_uno_existente_y_ve_el_aviso_de_precio(): void
     {
         $this->iniciarSesion('mrios');
         $numeroLote = 'T'.random_int(100000, 999999);

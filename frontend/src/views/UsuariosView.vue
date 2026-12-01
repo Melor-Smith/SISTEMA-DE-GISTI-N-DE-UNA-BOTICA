@@ -3,7 +3,7 @@
     <div class="pagina-titulo">
       <div>
         <h1>Usuarios</h1>
-        <p>Cuentas de acceso del personal y su rol: Administrador o Vendedor.</p>
+        <p>Cuentas de acceso del personal y su rol: Administrador (ve ventas y reportes) o Técnico (registra ventas, compras y movimientos).</p>
       </div>
       <button class="boton" type="button" @click="abrirNuevo"><Icono nombre="mas" :tamano="18" /> Nuevo usuario</button>
     </div>
@@ -21,7 +21,7 @@
               <td>
                 <select class="control control-chico rol" :value="u.rol" :disabled="u.id_usuario === yo" @change="cambiar(u, { rol: $event.target.value })">
                   <option value="DUENO">Administrador</option>
-                  <option value="RECEPCIONISTA">Vendedor</option>
+                  <option value="RECEPCIONISTA">Técnico</option>
                 </select>
               </td>
               <td><Insignia :texto="u.activo ? 'ACTIVO' : 'INACTIVO'" /></td>
@@ -48,7 +48,7 @@
         <div class="campo"><label>Contraseña (mínimo 8 caracteres)</label><input v-model="nuevo.clave" class="control" type="password" minlength="8" autocomplete="new-password" required /></div>
         <div class="campo"><label>Rol</label>
           <div class="segmentado">
-            <button type="button" :class="{ activo: nuevo.rol === 'RECEPCIONISTA' }" @click="nuevo.rol = 'RECEPCIONISTA'">Vendedor</button>
+            <button type="button" :class="{ activo: nuevo.rol === 'RECEPCIONISTA' }" @click="nuevo.rol = 'RECEPCIONISTA'">Técnico</button>
             <button type="button" :class="{ activo: nuevo.rol === 'DUENO' }" @click="nuevo.rol = 'DUENO'">Administrador</button>
           </div></div>
       </form>

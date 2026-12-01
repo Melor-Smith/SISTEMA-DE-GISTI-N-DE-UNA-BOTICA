@@ -9,7 +9,7 @@
 
     <!-- Comprobante recién registrado -->
     <Tarjeta v-if="registrada" :titulo="`Venta registrada · ${registrada.numero_comprobante}`"
-             :subtitulo="`${registrada.tipo_comprobante} · ${fecha(registrada.fecha_venta, true)} · Vendedor: ${registrada.vendedor}`">
+             :subtitulo="`${registrada.tipo_comprobante} · ${fecha(registrada.fecha_venta, true)} · Atendió: ${registrada.vendedor}`">
       <template #acciones>
         <Insignia :texto="registrada.estado" />
         <button class="boton" type="button" @click="nuevaVenta"><Icono nombre="mas" :tamano="18" /> Nueva venta</button>
@@ -33,7 +33,7 @@
             <input v-model.trim="venta.documento_cliente" class="control" :maxlength="venta.tipo_comprobante === 'FACTURA' ? 11 : 8"
                    :placeholder="venta.tipo_comprobante === 'FACTURA' ? '11 dígitos (10, 15, 17 o 20…)' : '8 dígitos'" inputmode="numeric" />
           </div>
-          <div class="campo" style="grid-column: span 3"><label>Vendedor</label><input class="control" :value="`${usuario.nombre} - ${usuario.cargo}`" readonly /></div>
+          <div class="campo" style="grid-column: span 3"><label>Atiende</label><input class="control" :value="`${usuario.nombre} - ${usuario.cargo}`" readonly /></div>
         </div>
       </Tarjeta>
 
@@ -92,14 +92,15 @@
 
     <div class="separador"></div>
 
-    <Tarjeta titulo="Ventas recientes" subtitulo="Últimas 200 ventas">
-      <template #acciones>
+    <Tarjeta :titulo="esAdministrador ? 'Ventas recientes' : 'Mis ventas de hoy'"
+             :subtitulo="esAdministrador ? 'Todas las ventas (últimas 200)' : 'Solo ves las ventas que registraste hoy'">
+      <template v-if="esAdministrador" #acciones>
         <label class="texto-gris filtro-fecha">Desde <input v-model="filtroDesde" class="control control-chico" type="date" @change="cargarVentas" /></label>
         <label class="texto-gris filtro-fecha">Hasta <input v-model="filtroHasta" class="control control-chico" type="date" @change="cargarVentas" /></label>
       </template>
       <div class="tabla-contenedor">
         <table class="tabla">
-          <thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Vendedor</th><th class="num">Líneas</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+          <thead><tr><th>Fecha</th><th>Comprobante</th><th>Cliente</th><th>Atendió</th><th class="num">Líneas</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
           <tbody>
             <tr v-for="v in ventas" :key="v.id_venta">
               <td>{{ fecha(v.fecha_venta, true) }}</td>

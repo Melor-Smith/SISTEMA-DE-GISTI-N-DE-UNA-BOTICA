@@ -1,6 +1,6 @@
 -- =====================================================================
 -- BOTICA BRISAS - Script 05: pruebas (versión 5)
--- Ejecutar después de los scripts 01 a 04 y 06, UNA prueba a la vez en pgAdmin.
+-- Ejecutar después de los scripts 01 a 04, 06 y 07, UNA prueba a la vez en pgAdmin.
 -- Las marcadas "DEBE FALLAR" tienen que mostrar el mensaje de error.
 -- Las que cambian datos van dentro de BEGIN ... ROLLBACK; las que deben fallar
 -- no cambian nada porque PostgreSQL las rechaza. La batería completa, con todas
@@ -135,11 +135,13 @@ SET ROLE rol_recepcionista;
 SELECT codigo_producto, costo_promedio FROM producto;
 RESET ROLE;
 
--- D4. La recepcionista sí vende: los disparadores descuentan el stock por ella.
+-- D4. La recepcionista (técnico) sí vende: los disparadores descuentan el stock por ella.
+--     Desde 07_tecnico.sql indica su empleado (seguridad por filas).
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante)
-VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000600');
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO venta (id_empleado, tipo_comprobante, numero_comprobante)
+VALUES (2, 'BOLETA', 'B001-000600');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad)
 VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000600'), 2, 5);
 SELECT codigo_producto, stock_total, stock_vendible FROM v_stock_producto

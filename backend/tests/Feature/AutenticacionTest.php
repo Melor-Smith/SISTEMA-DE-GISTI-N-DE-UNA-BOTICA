@@ -6,13 +6,13 @@ use Tests\TestCase;
 
 class AutenticacionTest extends TestCase
 {
-    public function test_el_vendedor_inicia_sesion_y_recibe_su_rol_y_su_menu(): void
+    public function test_el_tecnico_inicia_sesion_y_recibe_su_rol_y_su_menu(): void
     {
         $this->iniciarSesion('ltorres')
             ->assertJson([
                 'usuario' => 'ltorres',
                 'rol' => 'RECEPCIONISTA',
-                'rol_etiqueta' => 'Vendedor',
+                'rol_etiqueta' => 'Técnico',
                 'nombre' => 'Luis Alberto Torres Vela',
             ])
             ->assertJsonMissing(['clave_hash'])

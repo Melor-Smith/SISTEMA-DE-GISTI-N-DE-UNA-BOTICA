@@ -4,7 +4,11 @@ namespace App\Enums;
 
 /**
  * Roles de la aplicación. El valor es el que guarda la columna usuario.rol;
- * cada uno corresponde a un rol de PostgreSQL definido en db/04_roles.sql.
+ * cada uno corresponde a un rol de PostgreSQL (db/04_roles.sql y db/07_tecnico.sql).
+ *
+ *  Administrador (DUENO): ve todas las ventas y los reportes, crea usuarios.
+ *  Técnico (RECEPCIONISTA): registra ventas (entregas) y compras (recepciones),
+ *  bajas, ajustes y proveedores; solo ve sus ventas del día.
  */
 enum Rol: string
 {
@@ -25,7 +29,7 @@ enum Rol: string
     {
         return match ($this) {
             self::Dueno => 'Administrador',
-            self::Recepcionista => 'Vendedor',
+            self::Recepcionista => 'Técnico',
         };
     }
 

@@ -5,6 +5,10 @@ namespace App\Repositories;
 use App\Support\Datos;
 use Illuminate\Support\Facades\DB;
 
+/**
+ * Seguridad por filas (07_tecnico.sql): con el rol técnico, PostgreSQL solo
+ * devuelve sus ventas del día; con el administrador, todas.
+ */
 class VentaRepository
 {
     public function listar(?string $desde, ?string $hasta, ?string $estado): array
@@ -84,13 +88,9 @@ class VentaRepository
 
     public function siguienteNumero(string $serie): string
     {
-        $n = DB::selectOne(
-            "SELECT COALESCE(MAX(split_part(numero_comprobante, '-', 2)::int), 0) + 1 AS n
-               FROM venta WHERE numero_comprobante LIKE ?",
-            [$serie.'-%']
-        )->n;
-
-        return sprintf('%s-%06d', $serie, $n);
+        // fn_siguiente_comprobante (07_tecnico.sql) cuenta todas las ventas,
+        // aunque por la seguridad por filas el técnico solo vea las suyas.
+        return DB::selectOne('SELECT fn_siguiente_comprobante(?) AS numero', [$serie])->numero;
     }
 
     /** Solo administrador. fecha_anulacion la pone el disparador; las unidades vuelven a sus lotes. */

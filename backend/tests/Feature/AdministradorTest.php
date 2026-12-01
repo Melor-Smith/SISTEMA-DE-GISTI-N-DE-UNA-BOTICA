@@ -61,7 +61,7 @@ class AdministradorTest extends TestCase
         $this->postJson("/api/promociones/{$promo['id_promocion']}/cancelar")->assertOk()->assertJsonPath('estado', 'CANCELADA');
     }
 
-    public function test_crear_usuario_vendedor_que_luego_se_desactiva(): void
+    public function test_crear_usuario_tecnico_que_luego_se_desactiva(): void
     {
         $empleado = $this->postJson('/api/catalogo/empleados', [
             'dni' => (string) random_int(10000000, 99999999), 'nombre_empleado' => 'Empleado de prueba', 'cargo' => 'Técnico de farmacia',
@@ -73,7 +73,7 @@ class AdministradorTest extends TestCase
         ])->assertCreated()->assertJsonMissing(['clave_hash'])->json();
 
         $this->cerrarSesion();
-        $this->postJson('/api/auth/login', ['usuario' => $nombre, 'clave' => 'ClaveSegura1'])->assertOk()->assertJsonPath('rol_etiqueta', 'Vendedor');
+        $this->postJson('/api/auth/login', ['usuario' => $nombre, 'clave' => 'ClaveSegura1'])->assertOk()->assertJsonPath('rol_etiqueta', 'Técnico');
 
         $this->cambiarA('duena');
         $this->putJson("/api/usuarios/{$usuario['id_usuario']}", ['activo' => false])->assertOk()->assertJsonPath('activo', false);

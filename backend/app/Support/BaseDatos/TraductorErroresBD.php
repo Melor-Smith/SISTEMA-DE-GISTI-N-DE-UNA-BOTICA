@@ -86,6 +86,7 @@ final class TraductorErroresBD
             $sqlstate === '23514', $sqlstate === '23503' => [422, self::MENSAJES[$restriccion] ?? $mensajeBd],
             $sqlstate === '23502' => [422, 'Falta un dato obligatorio: '.($nombres[0] ?? 'revise el formulario').'.'],
             str_starts_with($sqlstate, '22') => [422, 'Hay un dato con formato no válido.'],
+            $sqlstate === '42501' && str_contains($crudo, 'row-level security') => [403, 'La base de datos no le permite registrar o ver ese registro: el técnico solo trabaja con sus propias ventas del día.'],
             $sqlstate === '42501' => [403, 'Su rol no tiene permiso para esta operación.'],
             in_array($sqlstate, ['40001', '40P01', '55P03'], true) => [409, 'Otra operación estaba usando los mismos datos. Intente de nuevo.'],
             default => [500, 'Ocurrió un error en la base de datos.'],

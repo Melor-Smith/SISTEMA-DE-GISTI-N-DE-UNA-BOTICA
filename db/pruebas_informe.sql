@@ -1,20 +1,20 @@
 -- =====================================================================
--- BOTICA BRISAS - Batería de pruebas (versión 5.1)
--- Ejecutar después de los scripts 01 a 04 y 06, una prueba a la vez.
+-- BOTICA BRISAS - Batería de pruebas (versión 5.2)
+-- Ejecutar después de los scripts 01 a 04, 06 y 07, una prueba a la vez.
 -- Cada prueba va dentro de BEGIN ... ROLLBACK: ninguna cambia los datos.
 -- Las marcadas "DEBE FALLAR" tienen que mostrar el mensaje de error.
 -- =====================================================================
 
 -- P01 (RN-08). Vender más de lo que hay en el lote (PAR500-L2401 tiene 0)  -> DEBE FALLAR
 BEGIN;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 1, 5);
 ROLLBACK;
 
 -- P02 (RN-19). Vender un lote vencido (CT2209 venció el 31/10/2026)  -> DEBE FALLAR
 BEGIN;
 INSERT INTO movimiento_inventario (id_lote,id_empleado,tipo_movimiento,fecha_movimiento,cantidad,motivo) VALUES (9,4,'ENTRADA',now(),1,'prueba');
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 9, 1);
 ROLLBACK;
 
@@ -98,40 +98,46 @@ BEGIN;
 INSERT INTO promocion (nombre, tipo_descuento, valor, fecha_inicio, fecha_fin, id_empleado) VALUES ('Error', 'PORCENTAJE', 100, '2027-01-01', '2027-01-31', 4);
 ROLLBACK;
 
--- P19 (RN-27). El rol vendedor consulta la ganancia mensual  -> DEBE FALLAR
+-- P19 (RN-27). El rol técnico consulta la ganancia mensual  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 SELECT * FROM v_ganancia_mensual;
 ROLLBACK;
 
--- P20 (RN-27). El rol vendedor cambia un precio de venta  -> DEBE FALLAR
+-- P20 (RN-27). El rol técnico cambia un precio de venta  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 UPDATE producto SET precio_venta = 1 WHERE codigo_producto = 'PAR500';
 ROLLBACK;
 
--- P21 (RN-27). El rol vendedor consulta el costo promedio  -> DEBE FALLAR
+-- P21 (RN-27). El rol técnico consulta el costo promedio  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 SELECT codigo_producto, costo_promedio FROM producto;
 ROLLBACK;
 
--- P22 (RN-27). El rol vendedor anula una venta  -> DEBE FALLAR
+-- P22 (RN-27). El rol técnico anula una venta  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 UPDATE venta SET estado = 'ANULADA', id_empleado_anula = 2, motivo_anulacion = 'x' WHERE numero_comprobante = 'B001-000215';
 ROLLBACK;
 
--- P23 (RN-27). El rol vendedor registra una baja  -> DEBE FALLAR
+-- P23 (RN-27). El rol técnico registra una devolución al proveedor  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
-INSERT INTO movimiento_inventario (id_lote,id_empleado,tipo_movimiento,fecha_movimiento,cantidad,motivo) VALUES (2,2,'BAJA',now(),1,'x');
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO movimiento_inventario (id_lote,id_empleado,id_recepcion,tipo_movimiento,fecha_movimiento,cantidad,motivo) VALUES (2,2,6,'DEVOLUCION',now(),1,'x');
 ROLLBACK;
 
--- P24 (RN-20). Venta válida del rol vendedor: 5 empaques de PAR500-L2455 sin indicar precio
+-- P24 (RN-20). Venta válida del rol técnico: 5 empaques de PAR500-L2455 sin indicar precio
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 2, 5);
 RESET ROLE;
 SELECT d.precio_lista, d.precio_unitario, round(d.costo_unitario,2) costo, (SELECT stock_actual FROM lote WHERE id_lote=2) stock_lote FROM detalle_venta d WHERE id_venta = (SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900');
@@ -170,19 +176,21 @@ ROLLBACK;
 -- P29 (M1). Precio manual de S/ 0,01 escrito por el vendedor  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad, precio_unitario) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 2, 10, 0.01);
 ROLLBACK;
 
 -- P30 (M1). Precio manual mayor al de lista (S/ 15,00 por un Paracetamol de S/ 12,00)  -> DEBE FALLAR
 BEGIN;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad, precio_unitario) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 2, 1, 15.00);
 ROLLBACK;
 
 -- P31 (M2). Agregar una línea a la venta 1, de agosto (mes cerrado)  -> DEBE FALLAR
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad) VALUES (1, 2, 3);
 ROLLBACK;
 
@@ -199,7 +207,7 @@ ROLLBACK;
 
 -- P34 (M1). Precio manual válido: S/ 11,00 por un Paracetamol de S/ 12,00
 BEGIN;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad, precio_unitario) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 2, 1, 11.00);
 SELECT precio_lista, precio_unitario, id_promocion FROM detalle_venta WHERE id_venta = (SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900');
 ROLLBACK;
@@ -227,15 +235,41 @@ RESET ROLE;
 SELECT id_lote, fecha_anterior, fecha_nueva, id_empleado FROM historial_vencimiento;
 ROLLBACK;
 
--- P38 (P1). El vendedor registra un lote nuevo al recibir mercadería
+-- P38 (P1). El técnico registra un lote nuevo al recibir mercadería
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
 INSERT INTO lote (id_producto, numero_lote, fecha_vencimiento) VALUES (1, 'L9999', '2028-06-30') RETURNING id_lote, numero_lote, stock_actual;
 ROLLBACK;
 
--- P39 (P2). El vendedor lee el precio aplicado con RETURNING
+-- P39 (P2). El técnico lee el precio aplicado con RETURNING
 BEGIN;
 SET LOCAL ROLE rol_recepcionista;
-INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, '2026-11-20 10:00', 'BOLETA', 'B001-000900');
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO venta (id_empleado, fecha_venta, tipo_comprobante, numero_comprobante) VALUES (2, now(), 'BOLETA', 'B001-000900');
 INSERT INTO detalle_venta (id_venta, id_lote, cantidad) VALUES ((SELECT id_venta FROM venta WHERE numero_comprobante = 'B001-000900'), 2, 1) RETURNING precio_lista, precio_unitario, id_promocion;
+ROLLBACK;
+
+-- P40 (07). El técnico registra una baja y un proveedor
+BEGIN;
+SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO movimiento_inventario (id_lote,id_empleado,tipo_movimiento,cantidad,motivo) VALUES (2,2,'BAJA',1,'Caja rota') RETURNING tipo_movimiento;
+INSERT INTO proveedor (ruc, razon_social) VALUES ('20111222333','Prueba S.A.C.') RETURNING razon_social;
+ROLLBACK;
+
+-- P41 (07). El técnico solo ve sus ventas del día (seguridad por filas)
+BEGIN;
+SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
+SELECT count(*) AS ventas_visibles_antes FROM venta;
+INSERT INTO venta (id_empleado, tipo_comprobante, numero_comprobante) VALUES (2, 'BOLETA', fn_siguiente_comprobante('B001')) RETURNING numero_comprobante;
+SELECT count(*) AS ventas_visibles_despues FROM venta;
+ROLLBACK;
+
+-- P42 (07). El técnico registra una venta a nombre de otro empleado  -> DEBE FALLAR
+BEGIN;
+SET LOCAL ROLE rol_recepcionista;
+SELECT set_config('botica.id_empleado', '2', true);
+INSERT INTO venta (id_empleado, tipo_comprobante, numero_comprobante) VALUES (3, 'BOLETA', 'B001-000990');
 ROLLBACK;

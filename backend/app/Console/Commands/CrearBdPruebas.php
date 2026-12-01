@@ -19,9 +19,9 @@ class CrearBdPruebas extends Command
 {
     protected $signature = 'botica:crear-bd-pruebas {--nombre=botica_brisas_test}';
 
-    protected $description = 'Crea la base de pruebas desde db/01..04 y db/06';
+    protected $description = 'Crea la base de pruebas desde db/01..04, db/06 y db/07';
 
-    private const SCRIPTS = ['01_tablas.sql', '02_datos.sql', '03_vistas.sql', '04_roles.sql', '06_mejoras.sql'];
+    private const SCRIPTS = ['01_tablas.sql', '02_datos.sql', '03_vistas.sql', '04_roles.sql', '06_mejoras.sql', '07_tecnico.sql'];
 
     public function handle(): int
     {

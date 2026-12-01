@@ -21,7 +21,7 @@
       <Tarjeta titulo="Datos de la Recepción">
         <div class="formulario formulario-4">
           <div class="campo">
-            <label>Proveedor</label>
+            <label>Proveedor <button class="enlace-nuevo" type="button" @click="abrirProveedor">+ Nuevo</button></label>
             <select v-model="recepcion.id_proveedor" class="control" required>
               <option :value="null" disabled>Seleccione…</option>
               <option v-for="p in catalogo.proveedores" :key="p.id_proveedor" :value="p.id_proveedor">{{ p.ruc }} - {{ p.razon_social }}</option>
@@ -109,6 +109,18 @@
       </div>
     </Tarjeta>
 
+    <Modal :abierto="proveedor.abierto" titulo="Nuevo proveedor" @cerrar="proveedor.abierto = false">
+      <form id="form-proveedor" class="formulario" @submit.prevent="guardarProveedor">
+        <div class="campo"><label>RUC</label><input v-model.trim="proveedor.ruc" class="control" maxlength="11" inputmode="numeric" required />
+          <span class="ayuda">11 dígitos · debe iniciar con 10, 15, 17 o 20.</span></div>
+        <div class="campo"><label>Razón social</label><input v-model.trim="proveedor.razon_social" class="control" maxlength="100" required /></div>
+      </form>
+      <template #pie>
+        <button class="boton boton-secundario" type="button" @click="proveedor.abierto = false">Cancelar</button>
+        <button class="boton" type="submit" form="form-proveedor">Guardar proveedor</button>
+      </template>
+    </Modal>
+
     <Modal :abierto="!!detalle" :titulo="`Recepción ${detalle?.numero_documento ?? ''}`" ancho="760px" @cerrar="detalle = null">
       <template v-if="detalle">
         <p class="texto-gris">{{ detalle.proveedor }} (RUC {{ detalle.ruc }}) · {{ fecha(detalle.fecha_recepcion) }} · {{ detalle.responsable }}</p>
@@ -121,7 +133,7 @@
 
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue';
-import { catalogoApi, productosApi, recepcionesApi } from '@/api';
+import { catalogoApi, productosApi, proveedoresApi, recepcionesApi } from '@/api';
 import { useSesion } from '@/stores/sesion';
 import { useNotificaciones } from '@/stores/notificaciones';
 import { soles, fecha, hoy } from '@/utils/formato';
@@ -208,6 +220,23 @@ function nueva() {
   Object.assign(recepcion, { id_proveedor: null, numero_documento: '', fecha_recepcion: hoy(), lineas: [] });
 }
 
+// ---------- Alta rápida de proveedor (administrador y técnico) ----------
+const proveedor = reactive({ abierto: false, ruc: '', razon_social: '' });
+function abrirProveedor() {
+  Object.assign(proveedor, { abierto: true, ruc: '', razon_social: '' });
+}
+async function guardarProveedor() {
+  try {
+    const nuevo = await proveedoresApi.crear({ ruc: proveedor.ruc, razon_social: proveedor.razon_social });
+    catalogo.value = await catalogoApi.todo();
+    recepcion.id_proveedor = nuevo.id_proveedor;
+    proveedor.abierto = false;
+    avisos.exito(`Proveedor ${nuevo.razon_social} registrado y seleccionado.`);
+  } catch (e) {
+    avisos.error(e);
+  }
+}
+
 async function cargarRecepciones() {
   try {
     recepciones.value = await recepcionesApi.listar();
@@ -249,4 +278,5 @@ onMounted(async () => {
 .total { text-align: right; font-size: 14px; margin: 14px 0 0; }
 .total strong { font-size: 20px; margin-left: 8px; color: var(--titulo); }
 .aviso-precio { margin-bottom: 12px; }
+.enlace-nuevo { border: 0; background: none; color: var(--primario); font-weight: 600; font-size: 12px; cursor: pointer; padding: 0 0 0 6px; }
 </style>

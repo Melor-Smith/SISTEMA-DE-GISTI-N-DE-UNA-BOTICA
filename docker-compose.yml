@@ -1,7 +1,7 @@
 # Base de datos de la Botica Brisas en Docker (PostgreSQL 18).
 #
 #   docker compose up -d        crea el contenedor y, la primera vez, carga
-#                               db/01, 02, 03, 04 y 06 (05 y pruebas_informe.sql son pruebas)
+#                               db/01, 02, 03, 04, 06 y 07 (05 y pruebas_informe.sql son pruebas)
 #   docker compose down         lo detiene (los datos quedan en el volumen)
 #   docker compose down -v      lo detiene y BORRA los datos (la próxima vez se recarga desde cero)
 #
@@ -33,6 +33,7 @@ services:
       - ./db/03_vistas.sql:/docker-entrypoint-initdb.d/03_vistas.sql:ro
       - ./db/04_roles.sql:/docker-entrypoint-initdb.d/04_roles.sql:ro
       - ./db/06_mejoras.sql:/docker-entrypoint-initdb.d/06_mejoras.sql:ro
+      - ./db/07_tecnico.sql:/docker-entrypoint-initdb.d/07_tecnico.sql:ro
       - ./db/docker/99_clave_app_web.sh:/docker-entrypoint-initdb.d/99_clave_app_web.sh:ro
       # Scripts a mano dentro del contenedor (por ejemplo, las pruebas)
       - ./db:/scripts:ro

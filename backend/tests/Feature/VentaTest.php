@@ -14,7 +14,7 @@ class VentaTest extends TestCase
         return collect($lotes)->firstWhere('id_lote', 2)['stock_actual'];
     }
 
-    public function test_el_vendedor_registra_una_venta_y_la_base_pone_el_precio_y_descuenta_el_stock(): void
+    public function test_el_tecnico_registra_una_venta_y_la_base_pone_el_precio_y_descuenta_el_stock(): void
     {
         $this->iniciarSesion('ltorres');
         $antes = $this->stockDelLote2();
@@ -87,7 +87,7 @@ class VentaTest extends TestCase
         ])->assertStatus(409)->assertJsonPath('mensaje', 'Ese número de comprobante ya existe (RN-18).');
     }
 
-    public function test_el_vendedor_no_anula_y_el_administrador_si(): void
+    public function test_el_tecnico_no_anula_y_el_administrador_si(): void
     {
         $this->iniciarSesion('ltorres');
         $venta = $this->postJson('/api/ventas', [

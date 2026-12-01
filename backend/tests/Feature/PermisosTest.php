@@ -10,17 +10,16 @@ use Tests\TestCase;
 
 class PermisosTest extends TestCase
 {
-    public function test_el_vendedor_no_ve_reportes_ni_movimientos_ni_usuarios(): void
+    public function test_el_tecnico_no_ve_reportes_ni_el_historial_de_movimientos_ni_usuarios(): void
     {
         $this->iniciarSesion('ltorres');
-        foreach (['/api/reportes/mensual', '/api/reportes/valorizacion', '/api/usuarios', '/api/movimientos', '/api/cierres'] as $ruta) {
+        foreach (['/api/reportes/mensual', '/api/reportes/valorizacion', '/api/usuarios', '/api/movimientos', '/api/cierres', '/api/promociones'] as $ruta) {
             $this->getJson($ruta)->assertForbidden();
         }
-        $this->postJson('/api/movimientos', ['id_lote' => 2, 'tipo_movimiento' => 'BAJA', 'cantidad' => 1, 'motivo' => 'x'])
-            ->assertForbidden();
+        $this->postJson('/api/ventas/1/anular', ['motivo' => 'x'])->assertForbidden();
     }
 
-    public function test_el_vendedor_no_recibe_costos_y_el_administrador_si(): void
+    public function test_el_tecnico_no_recibe_costos_y_el_administrador_si(): void
     {
         $this->iniciarSesion('ltorres');
         $producto = $this->getJson('/api/productos/1')->assertOk()->json();

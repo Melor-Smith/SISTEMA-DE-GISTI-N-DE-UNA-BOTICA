@@ -40,6 +40,12 @@ class CatalogoController extends Controller
         return response()->json($this->catalogo->crear($entidad, $datos), 201);
     }
 
+    /** Alta de proveedor desde la pantalla de recepción (administrador y técnico). */
+    public function crearProveedor(Request $request): JsonResponse
+    {
+        return $this->store($request, 'proveedores');
+    }
+
     public function update(Request $request, string $entidad, int $id): JsonResponse
     {
         $datos = $request->validate(array_map(fn ($r) => 'sometimes|'.$r, self::REGLAS[$entidad]));

@@ -52,13 +52,13 @@ src/
 
 ## Pantallas por rol
 
-| Pantalla | Vendedor | Administrador |
+| Pantalla | Técnico | Administrador |
 |---|---|---|
 | Inicio | Alertas de stock, lotes por vencer y promociones vigentes | Además: inventario, ventas y ganancia del año y gráfico mensual |
 | Productos y lotes | Consulta | Además: costos, margen, crear y editar productos |
-| Recepción | Registrar recepciones (lote existente o nuevo) | Igual |
-| Ventas | Registrar ventas (las promociones se aplican solas) | Además: anular con motivo |
-| Movimientos | Kárdex por lote | Además: bajas, devoluciones, ajustes y valorización |
+| Recepción | Registrar compras (lote existente o nuevo) y dar de alta proveedores | Igual |
+| Ventas | Registrar ventas (las promociones se aplican solas) y ver **sus ventas del día** | Todas las ventas, filtros por fecha y anular con motivo |
+| Movimientos | Kárdex por lote, bajas y ajustes | Además: devoluciones al proveedor y valorización |
 | Reportes | — | Mensual, anual, por producto, por promoción, historial de precios, exportar CSV y cerrar mes |
 | Promociones | — | Crear y cancelar |
 | Proveedores | — | Directorio, compras y alta de proveedores |
@@ -69,6 +69,6 @@ El menú se arma con las pantallas que envía el backend para cada rol. Si algui
 
 ## Reglas de diseño del código
 
-- **Las reglas de negocio no se repiten aquí.** El precio, la promoción, el stock, el costo y la ganancia los calcula la base de datos. El frontend envía la venta con `precio_unitario` vacío, salvo que el vendedor escriba un descuento manual, y luego muestra lo que guardó la base.
+- **Las reglas de negocio no se repiten aquí.** El precio, la promoción, el stock, el costo y la ganancia los calcula la base de datos. El frontend envía la venta con `precio_unitario` vacío, salvo que el técnico escriba un descuento manual, y luego muestra lo que guardó la base.
 - **Los errores del backend se muestran tal cual.** Por ejemplo: «RN-08: el lote 1 tiene 0 unidades…». Si el error es de una línea de la venta o de la recepción, se indica cuál.
 - **Montos en soles** con `Intl.NumberFormat('es-PE')`, como en los prototipos (`S/ 2,880.15`).

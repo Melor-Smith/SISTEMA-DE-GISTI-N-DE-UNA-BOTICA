@@ -2,7 +2,7 @@
   <div class="pagina">
     <div class="pagina-titulo">
       <div>
-        <h1>{{ esAdministrador ? 'Movimientos y valorización' : 'Kárdex por lote' }}</h1>
+        <h1>{{ esAdministrador ? 'Movimientos y valorización' : 'Kárdex y movimientos' }}</h1>
         <p>Consulta la trazabilidad de tus existencias{{ esAdministrador ? ' y revisa tus precios' : '' }}.</p>
       </div>
     </div>
@@ -17,11 +17,9 @@
           </button>
         </div>
       </div>
-      <template v-if="esAdministrador">
-        <button class="boton boton-secundario" type="button" @click="abrir('BAJA')">+ Baja</button>
-        <button class="boton boton-secundario" type="button" @click="abrir('DEVOLUCION')">+ Devolución a Proveedor</button>
-        <button class="boton" type="button" @click="abrir('AJUSTE')">+ Ajuste</button>
-      </template>
+      <button class="boton boton-secundario" type="button" @click="abrir('BAJA')">+ Baja</button>
+      <button v-if="esAdministrador" class="boton boton-secundario" type="button" @click="abrir('DEVOLUCION')">+ Devolución a Proveedor</button>
+      <button class="boton" type="button" @click="abrir('AJUSTE')">+ Ajuste</button>
     </div>
 
     <Tarjeta :titulo="lote ? `Historial de movimientos · ${lote.codigo_lote}` : 'Historial de Movimientos por Lote'"
@@ -167,7 +165,7 @@ async function cargarKardex() {
   }
 }
 
-// ---------- Movimientos (administrador) ----------
+// ---------- Movimientos: bajas y ajustes (ambos roles); devoluciones (solo administrador) ----------
 const TITULOS = { BAJA: 'Registrar baja', DEVOLUCION: 'Devolución a proveedor', AJUSTE: 'Ajuste de inventario' };
 const form = reactive({ abierto: false, tipo: 'BAJA', ajuste: 'SALIDA', id_lote: null, id_recepcion: null, cantidad: 1, motivo: '' });
 const recepciones = ref([]);

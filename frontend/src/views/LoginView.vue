@@ -59,8 +59,8 @@ const enviando = ref(false);
 const cuentasPrueba = import.meta.env.VITE_CUENTAS_PRUEBA === 'si';
 const CUENTAS = [
   { usuario: 'duena', clave: 'Duena#2026', rol: 'Administrador' },
-  { usuario: 'ltorres', clave: 'Torres#2026', rol: 'Vendedor' },
-  { usuario: 'mrios', clave: 'Rios#2026', rol: 'Vendedor' },
+  { usuario: 'ltorres', clave: 'Torres#2026', rol: 'Técnico' },
+  { usuario: 'mrios', clave: 'Rios#2026', rol: 'Técnico' },
 ];
 
 function usar(c) {

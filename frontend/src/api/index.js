@@ -22,6 +22,10 @@ export const catalogoApi = {
   actualizar: (entidad, id, datos) => api.put(`/api/catalogo/${entidad}/${id}`, datos),
 };
 
+export const proveedoresApi = {
+  crear: (datos) => api.post('/api/proveedores', datos),
+};
+
 export const productosApi = {
   listar: (filtros = {}) => api.get('/api/productos', { params: filtros }),
   detalle: (id) => api.get(`/api/productos/${id}`),
