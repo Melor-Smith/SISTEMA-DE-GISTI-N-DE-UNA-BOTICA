@@ -4,11 +4,18 @@ Proyecto del curso **Diseño de Base de Datos** (FIIS – UNAS, ciclo IV): base 
 
 ## Abrir el sistema
 
-Con la base `botica_brisas` creada (ver más abajo):
+Requisitos: Docker Desktop, PHP 8.2+ con `pdo_pgsql`, Composer y Node.js.
 
 ```bash
+# 1. Base de datos en Docker (la primera vez: copiar .env.example a .env y poner claves)
+docker compose up -d                             # contenedor botica-brisas-db, puerto 5435
+
+# 2. Aplicación web
 cd frontend && npm install && npm run build      # compila la aplicación web
-cd ../backend && composer install                # la primera vez: copiar .env.example a .env y completarlo
+
+# 3. Backend (la primera vez: copiar backend/.env.example a backend/.env y completarlo)
+cd ../backend && composer install
+php artisan botica:claves                        # contraseñas de las cuentas de prueba
 php artisan serve                                # abrir http://localhost:8000
 ```
 
@@ -43,7 +50,35 @@ php artisan serve                                # abrir http://localhost:8000
 | `06_mejoras.sql` | Versión 5.1: corrige los 7 puntos de mejora de la sección 9.3 del informe y agrega los permisos que necesita el rol vendedor |
 | `pruebas_informe.sql` | 39 pruebas, cada una dentro de `BEGIN … ROLLBACK` (no forma parte de la carga) |
 
-### Cómo crearla
+### Cómo crearla con Docker (recomendado)
+
+1. Copia `.env.example` como `.env` en esta carpeta y completa sus claves. `APP_WEB_PASSWORD` debe ser igual a `DB_PASSWORD` de `backend/.env`.
+2. Ejecuta `docker compose up -d`.
+
+La primera vez el contenedor **`botica-brisas-db`** (PostgreSQL 18) crea la base `botica_brisas` y hace lo siguiente:
+
+- Fija la zona horaria en America/Lima.
+- Ejecuta 01 → 02 → 03 → 04 → 06.
+- Pone la clave de `app_web`.
+
+Los datos quedan en el volumen `botica-brisas_datos_botica`.
+
+| Comando | Qué hace |
+|---|---|
+| `docker compose up -d` | Enciende el contenedor |
+| `docker compose stop` | Lo apaga y conserva los datos |
+| `docker compose down -v` | Lo elimina **y borra los datos**. La próxima vez se recarga desde los scripts |
+| `docker exec -it botica-brisas-db psql -U postgres -d botica_brisas` | Consola SQL dentro del contenedor |
+| `docker exec botica-brisas-db psql -U postgres -d botica_brisas -f /scripts/pruebas_informe.sql` | Corre la batería de pruebas (los scripts de `db/` están en `/scripts`) |
+
+Para verla en **pgAdmin**, registra un servidor con:
+
+- **Host:** `localhost`
+- **Puerto:** `5435`
+- **Usuario:** `postgres`
+- **Contraseña:** `POSTGRES_PASSWORD` del `.env`
+
+### Cómo crearla en un PostgreSQL instalado (sin Docker)
 
 Conectado como `postgres` (psql o pgAdmin):
 
@@ -62,7 +97,7 @@ psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/04_roles.sql
 psql -U postgres -d botica_brisas -v ON_ERROR_STOP=1 -f db/06_mejoras.sql
 ```
 
-En Windows, antes de ejecutar psql, usa `set PGCLIENTENCODING=UTF8` para que las tildes se carguen bien.
+En Windows, antes de ejecutar psql, usa `set PGCLIENTENCODING=UTF8` para que las tildes se carguen bien. Después cambia en `backend/.env` el puerto (`DB_PORT=5432`) y la clave de `app_web`.
 
 Resultado esperado: **18 tablas, 10 vistas y 17 disparadores**.
 

@@ -1,0 +1,3 @@
+# Los scripts que se ejecutan dentro del contenedor (Linux) necesitan saltos LF
+*.sh text eol=lf
+*.sql text eol=lf

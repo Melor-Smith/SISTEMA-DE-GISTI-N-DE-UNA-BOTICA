@@ -81,7 +81,7 @@ No se usan migraciones ni Eloquent para los datos: la estructura la definen los 
 ## Requisitos
 
 - PHP 8.2 o superior con `pdo_pgsql` (XAMPP sirve) y Composer
-- PostgreSQL 18 con la base `botica_brisas` creada con `db/01` a `db/04` y `db/06` (ver el README de la raíz)
+- PostgreSQL 18 con la base `botica_brisas`. Lo más simple es el contenedor de Docker: `docker compose up -d` en la raíz, que la deja en `localhost:5435`. También sirve un PostgreSQL instalado, cargado con `db/01` a `db/04` y `db/06` (ver el README de la raíz)
 
 ## Instalación
 
