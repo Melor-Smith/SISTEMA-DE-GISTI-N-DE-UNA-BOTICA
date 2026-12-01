@@ -71,6 +71,8 @@ Los datos quedan en el volumen `botica-brisas_datos_botica`.
 | `docker exec -it botica-brisas-db psql -U postgres -d botica_brisas` | Consola SQL dentro del contenedor |
 | `docker exec botica-brisas-db psql -U postgres -d botica_brisas -f /scripts/pruebas_informe.sql` | Corre la batería de pruebas (los scripts de `db/` están en `/scripts`) |
 
+En **Git Bash**, antes de esos comandos ejecuta `export MSYS_NO_PATHCONV=1`. Si no, Git Bash convierte `/scripts` en una ruta de Windows y el archivo no se encuentra. En PowerShell o CMD no hace falta.
+
 Para verla en **pgAdmin**, registra un servidor con:
 
 - **Host:** `localhost`
