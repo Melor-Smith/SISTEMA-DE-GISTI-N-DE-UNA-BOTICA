@@ -39,7 +39,7 @@ class TecnicoTest extends TestCase
         $this->getJson("/api/ventas/{$mia['id_venta']}")->assertNotFound();
 
         // El administrador ve todas
-        $this->cambiarA('duena');
+        $this->cambiarA('administradora');
         $todas = array_column($this->getJson('/api/ventas')->json(), 'numero_comprobante');
         $this->assertContains($mia['numero_comprobante'], $todas);
         $this->assertContains('B001-000101', $todas);

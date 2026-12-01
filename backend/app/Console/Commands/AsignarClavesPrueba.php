@@ -19,10 +19,10 @@ class AsignarClavesPrueba extends Command
     protected $signature = 'botica:claves
         {--usuario=* : Pares usuario=clave; sin opciones usa las claves de prueba del README}';
 
-    protected $description = 'Asigna contraseñas bcrypt reales a las cuentas de prueba (duena, ltorres, mrios)';
+    protected $description = 'Asigna contraseñas bcrypt reales a las cuentas de prueba (administradora, ltorres, mrios)';
 
     public const CLAVES_PRUEBA = [
-        'duena' => 'Duena#2026',
+        'administradora' => 'Admin#2026',
         'ltorres' => 'Torres#2026',
         'mrios' => 'Rios#2026',
     ];

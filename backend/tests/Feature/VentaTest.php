@@ -99,11 +99,11 @@ class VentaTest extends TestCase
 
         $this->postJson("/api/ventas/{$venta['id_venta']}/anular", ['motivo' => 'Error de digitación'])->assertForbidden();
 
-        $this->cambiarA('duena');
+        $this->cambiarA('administradora');
         $this->postJson("/api/ventas/{$venta['id_venta']}/anular", ['motivo' => 'Error de digitación'])
             ->assertOk()
             ->assertJsonPath('estado', 'ANULADA')
-            ->assertJsonPath('anulado_por', 'Dueña de la botica')
+            ->assertJsonPath('anulado_por', 'Administradora')
             ->assertJsonPath('motivo_anulacion', 'Error de digitación');
 
         $this->assertSame($stockTrasVenta + 3, $this->stockDelLote2());

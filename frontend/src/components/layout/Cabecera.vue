@@ -10,7 +10,7 @@
       <div class="avatar">{{ iniciales }}</div>
       <div class="datos">
         <strong>{{ usuario?.nombre }}</strong>
-        <small>{{ usuario?.cargo }} · {{ usuario?.rol_etiqueta }}</small>
+        <small>{{ detalle }}</small>
       </div>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6" /></svg>
 
@@ -35,6 +35,12 @@ const router = useRouter();
 const abierto = ref(false);
 
 const usuario = computed(() => estado.usuario);
+// "Técnico de farmacia" o "Administradora" ya dicen el rol: no se repite ("Administradora · Administrador").
+const detalle = computed(() => {
+  const cargo = usuario.value?.cargo || '';
+  const rol = usuario.value?.rol_etiqueta || '';
+  return !cargo || cargo.toLowerCase().startsWith(rol.toLowerCase()) ? cargo || rol : `${cargo} · ${rol}`;
+});
 const iniciales = computed(() =>
   (usuario.value?.nombre || '?').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase(),
 );

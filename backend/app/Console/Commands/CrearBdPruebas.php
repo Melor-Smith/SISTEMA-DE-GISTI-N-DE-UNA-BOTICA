@@ -21,7 +21,7 @@ class CrearBdPruebas extends Command
 
     protected $description = 'Crea la base de pruebas desde db/01..04, db/06 y db/07';
 
-    private const SCRIPTS = ['01_tablas.sql', '02_datos.sql', '03_vistas.sql', '04_roles.sql', '06_mejoras.sql', '07_tecnico.sql'];
+    private const SCRIPTS = ['01_tablas.sql', '02_datos.sql', '03_vistas.sql', '04_roles.sql', '06_mejoras.sql', '07_tecnico.sql', '08_administradora.sql'];
 
     public function handle(): int
     {

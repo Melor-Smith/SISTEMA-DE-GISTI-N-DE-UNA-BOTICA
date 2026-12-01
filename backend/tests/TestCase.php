@@ -12,7 +12,7 @@ use Illuminate\Testing\TestResponse;
  */
 abstract class TestCase extends BaseTestCase
 {
-    protected const CLAVES = ['duena' => 'Duena#2026', 'ltorres' => 'Torres#2026', 'mrios' => 'Rios#2026'];
+    protected const CLAVES = ['administradora' => 'Admin#2026', 'ltorres' => 'Torres#2026', 'mrios' => 'Rios#2026'];
 
     protected function setUp(): void
     {

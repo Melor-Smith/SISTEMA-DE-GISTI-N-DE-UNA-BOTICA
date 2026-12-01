@@ -10,7 +10,7 @@ class AdministradorTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->iniciarSesion('duena');
+        $this->iniciarSesion('administradora');
     }
 
     public function test_baja_con_motivo_descuenta_el_stock(): void
@@ -60,7 +60,7 @@ class AdministradorTest extends TestCase
         $this->assertEqualsWithDelta(23.40, $venta['lineas'][0]['precio_unitario'], 0.001);
         $this->assertSame($promo['nombre'], $venta['lineas'][0]['promocion']);
 
-        $this->cambiarA('duena');
+        $this->cambiarA('administradora');
         $this->postJson("/api/promociones/{$promo['id_promocion']}/cancelar")->assertOk()->assertJsonPath('estado', 'CANCELADA');
     }
 
@@ -78,7 +78,7 @@ class AdministradorTest extends TestCase
         $this->cerrarSesion();
         $this->postJson('/api/auth/login', ['usuario' => $nombre, 'clave' => 'ClaveSegura1'])->assertOk()->assertJsonPath('rol_etiqueta', 'Técnico');
 
-        $this->cambiarA('duena');
+        $this->cambiarA('administradora');
         $this->putJson("/api/usuarios/{$usuario['id_usuario']}", ['activo' => false])->assertOk()->assertJsonPath('activo', false);
 
         $this->cerrarSesion();
@@ -139,6 +139,6 @@ class AdministradorTest extends TestCase
         $this->getJson('/api/productos/10/precios')->assertOk()
             ->assertJsonPath('0.precio_nuevo', 27)
             ->assertJsonPath('0.origen', 'MANUAL')
-            ->assertJsonPath('0.responsable', 'Dueña de la botica');
+            ->assertJsonPath('0.responsable', 'Administradora');
     }
 }

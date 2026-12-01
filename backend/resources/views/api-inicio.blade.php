@@ -43,8 +43,6 @@
         button { border: 0; border-radius: 8px; padding: 9px 14px; font-size: 13px; font-weight: 600; cursor: pointer; background: var(--primario); color: #fff; }
         button.sec { background: #fff; color: var(--primario); border: 1px solid var(--primario); }
         button:disabled { opacity: .5; cursor: default; }
-        .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
-        .chips button { background: var(--ok-bg); color: var(--primario); font-weight: 600; }
         pre { background: var(--codigo-bg); color: var(--codigo); border-radius: 10px; padding: 14px; font-size: 12.5px; max-height: 420px; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-word; }
         .sesion { font-size: 13px; margin-bottom: 12px; }
         .nota { font-size: 12px; color: var(--gris); margin-top: 10px; }
@@ -89,15 +87,10 @@
     @if ($probador)
     <section class="tarjeta ancha">
         <h2>Probar la API</h2>
-        <p class="sub">Solo en desarrollo (<code>APP_ENV=local</code>). Inicia sesión con una cuenta de prueba y llama a las rutas: verás lo que permite cada rol.</p>
+        <p class="sub">Solo en desarrollo (<code>APP_ENV=local</code>). Inicia sesión con tu cuenta y llama a las rutas: verás lo que permite cada rol.</p>
 
         <div class="sesion" id="sesion"><span class="badge alerta">Sin sesión</span></div>
 
-        <div class="chips">
-            <button type="button" onclick="usar('duena','Duena#2026')">duena · Administrador</button>
-            <button type="button" onclick="usar('ltorres','Torres#2026')">ltorres · Vendedor</button>
-            <button type="button" onclick="usar('mrios','Rios#2026')">mrios · Vendedor</button>
-        </div>
         <div class="fila">
             <div><label for="usuario">Usuario</label><input id="usuario" autocomplete="username"></div>
             <div><label for="clave">Contraseña</label><input id="clave" type="password" autocomplete="current-password"></div>
@@ -184,7 +177,6 @@
             : '<span class="badge alerta">Sin sesión</span>';
     }
 
-    function usar(u, c) { $('usuario').value = u; $('clave').value = c; entrar(); }
 
     async function entrar() {
         const res = await llamar('POST', '/api/auth/login', { usuario: $('usuario').value, clave: $('clave').value });

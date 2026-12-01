@@ -9,7 +9,6 @@
           <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#fff" /></svg>
           BOTICA BRISAS
         </h1>
-        <p>Gestión farmacéutica inteligente</p>
         <span class="lugar">Tingo María · Perú</span>
       </header>
 
@@ -59,7 +58,7 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSesion } from '@/stores/sesion';
 import InterruptorTema from '@/components/ui/InterruptorTema.vue';
-// Foto del área de almacenamiento de la Botica Brisas (informe, Figura 1).
+// Foto de portada: farmacéutica atendiendo en el mostrador (modelo de diseño del login).
 // Para cambiarla, reemplace src/assets/portada-login.jpg y vuelva a compilar.
 import portada from '@/assets/portada-login.jpg';
 
@@ -90,17 +89,22 @@ async function ingresar() {
 
 <style scoped>
 .login { position: relative; min-height: 100vh; overflow: hidden; display: grid; place-items: center; padding: 32px 20px; }
+/* La foto se ve nítida (como el modelo); solo se oscurece el centro, donde va el texto */
 .fondo {
-  position: absolute; inset: -20px; z-index: 0;
+  position: absolute; inset: 0; z-index: 0;
   background:
-    radial-gradient(900px 500px at 50% 45%, rgba(8, 40, 36, 0.35), rgba(4, 22, 20, 0.88) 75%),
-    linear-gradient(180deg, rgba(6, 48, 44, 0.72), rgba(4, 26, 24, 0.86)),
+    radial-gradient(560px 460px at 50% 46%, rgba(4, 30, 28, 0.62), rgba(4, 30, 28, 0) 100%),
+    linear-gradient(180deg, rgba(4, 34, 30, 0.30), rgba(4, 26, 24, 0.50)),
     var(--portada) center / cover no-repeat;
-  filter: blur(2px) saturate(1.05);
-  transform: scale(1.04);
-  animation: acercar 18s ease-in-out infinite alternate;
+  animation: acercar 24s ease-in-out infinite alternate;
 }
-@keyframes acercar { from { transform: scale(1.04); } to { transform: scale(1.1); } }
+:root[data-tema='oscuro'] .fondo {
+  background:
+    radial-gradient(560px 460px at 50% 46%, rgba(3, 18, 17, 0.70), rgba(3, 18, 17, 0) 100%),
+    linear-gradient(180deg, rgba(3, 20, 19, 0.55), rgba(3, 16, 15, 0.72)),
+    var(--portada) center / cover no-repeat;
+}
+@keyframes acercar { from { transform: scale(1); } to { transform: scale(1.05); } }
 .tema { position: absolute; top: 22px; right: 22px; z-index: 2; }
 .centro { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 26px; animation: subir .6s ease-out; }
 @keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
@@ -110,9 +114,8 @@ async function ingresar() {
   display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; font-size: 40px; font-weight: 700; letter-spacing: .02em;
   text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
 }
-.marca p { margin: 6px 0 12px; font-size: 20px; color: rgba(255, 255, 255, .92); text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
 .lugar {
-  display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff;
+  display: inline-block; margin-top: 10px; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff;
   background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); backdrop-filter: blur(6px);
 }
 
@@ -141,7 +144,6 @@ async function ingresar() {
 
 @media (max-width: 520px) {
   .marca h1 { font-size: 30px; }
-  .marca p { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .fondo { animation: none; } }
 </style>

@@ -144,7 +144,7 @@ PostgreSQL hace cumplir estos permisos con `GRANT`, disparadores y seguridad por
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
-| `duena` | `Duena#2026` | Administrador |
+| `administradora` | `Admin#2026` | Administrador |
 | `ltorres` | `Torres#2026` | Técnico |
 | `mrios` | `Rios#2026` | Técnico |
 

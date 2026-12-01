@@ -28,7 +28,7 @@ class PermisosTest extends TestCase
         $inicio = $this->getJson('/api/inicio')->assertOk()->json();
         $this->assertArrayNotHasKey('ganancia_anio', $inicio);
 
-        $this->cambiarA('duena');
+        $this->cambiarA('administradora');
         $this->assertArrayHasKey('costo_promedio', $this->getJson('/api/productos/1')->json());
         $this->getJson('/api/inicio')->assertOk()->assertJsonPath('ganancia_anio.anio', 2026);
     }
@@ -45,7 +45,7 @@ class PermisosTest extends TestCase
 
     public function test_el_administrador_no_puede_editar_el_costo_promedio(): void
     {
-        $this->iniciarSesion('duena');
+        $this->iniciarSesion('administradora');
         $this->putJson('/api/productos/1', ['costo_promedio' => 1])->assertUnprocessable();
     }
 }

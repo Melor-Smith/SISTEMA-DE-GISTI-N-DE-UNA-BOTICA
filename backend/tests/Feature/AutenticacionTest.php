@@ -23,7 +23,7 @@ class AutenticacionTest extends TestCase
 
     public function test_el_administrador_recibe_todas_las_pantallas(): void
     {
-        $this->iniciarSesion('duena')
+        $this->iniciarSesion('administradora')
             ->assertJsonPath('rol_etiqueta', 'Administrador')
             ->assertJsonFragment(['reportes'])
             ->assertJsonFragment(['usuarios']);

@@ -121,11 +121,11 @@ Además de la API, Laravel sirve:
 
 | Usuario | Contraseña | Rol |
 |---|---|---|
-| `duena` | `Duena#2026` | Administrador |
+| `administradora` | `Admin#2026` | Administrador |
 | `ltorres` | `Torres#2026` | Técnico |
 | `mrios` | `Rios#2026` | Técnico |
 
-Son solo para desarrollo: cámbialas antes de usar datos reales (`PUT /api/usuarios/{id}/clave` o `php artisan botica:claves --usuario=duena=OtraClave123`).
+Son solo para desarrollo: cámbialas antes de usar datos reales (`PUT /api/usuarios/{id}/clave` o `php artisan botica:claves --usuario=administradora=OtraClave123`).
 
 ## Cómo se conecta el frontend
 
