@@ -21,7 +21,7 @@ const { estado, cerrar } = useNotificaciones();
 .pila { position: fixed; top: 18px; right: 18px; z-index: 100; display: flex; flex-direction: column; gap: 10px; max-width: 420px; }
 .notificacion {
   display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px;
-  background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 13.5px; border-left: 4px solid var(--primario);
+  background: var(--superficie-alta); box-shadow: var(--sombra-flotante); font-size: 13.5px; border-left: 4px solid var(--primario);
 }
 .notificacion span { flex: 1; color: var(--titulo); line-height: 1.4; }
 .notificacion.exito { border-color: var(--ok); color: var(--ok); }

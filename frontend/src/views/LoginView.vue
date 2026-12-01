@@ -13,6 +13,7 @@
     </section>
 
     <section class="formulario-login">
+      <div class="tema"><InterruptorTema /></div>
       <form @submit.prevent="ingresar">
         <h2>Iniciar sesión</h2>
         <p class="texto-gris">Ingresa con tu usuario de la botica.</p>
@@ -45,6 +46,7 @@
 import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSesion } from '@/stores/sesion';
+import InterruptorTema from '@/components/ui/InterruptorTema.vue';
 
 const { entrar } = useSesion();
 const router = useRouter();
@@ -86,15 +88,16 @@ async function ingresar() {
 <style scoped>
 .login { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 520px); min-height: 100vh; }
 .panel {
-  background: linear-gradient(160deg, var(--sidebar), #0b4747); color: #fff; padding: 44px 56px;
+  background: radial-gradient(700px 400px at 0% 100%, rgba(79, 214, 177, .18), transparent 60%), linear-gradient(160deg, var(--sidebar), var(--sidebar-2)); color: #fff; padding: 44px 56px;
   display: flex; flex-direction: column; justify-content: space-between;
 }
 .marca { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 20px; }
 .panel h1 { color: #fff; font-size: 38px; line-height: 1.15; max-width: 480px; font-weight: 600; }
 .panel p { opacity: .85; font-size: 16px; max-width: 460px; line-height: 1.5; }
 .panel small { opacity: .7; }
-.formulario-login { display: grid; place-items: center; padding: 40px; background: var(--fondo); }
-form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; background: #fff; padding: 32px; border-radius: 16px; box-shadow: var(--sombra); }
+.formulario-login { position: relative; display: grid; place-items: center; padding: 40px; background: var(--fondo-decorado); }
+form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; background: var(--superficie); padding: 32px; border-radius: 16px; box-shadow: var(--sombra); }
+.tema { position: absolute; top: 22px; right: 22px; }
 form h2 { font-size: 24px; }
 form > p { margin: -8px 0 4px; font-size: 14px; }
 .pruebas { border-top: 1px solid var(--linea); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }

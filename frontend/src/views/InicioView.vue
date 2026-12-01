@@ -12,11 +12,13 @@
 
     <template v-else-if="datos">
       <div v-if="esAdministrador" class="rejilla rejilla-4">
-        <Kpi etiqueta="Inventario (Costo)" :valor="soles(datos.inventario?.inventario_costo)" detalle="Valorización al costo" />
-        <Kpi etiqueta="Inventario (Venta)" :valor="soles(datos.inventario?.inventario_venta)" detalle="Valor de venta disponible" />
-        <Kpi etiqueta="Ventas Totales" :valor="soles(datos.ganancia_anio?.ingresos ?? 0)" :detalle="`Acumulado · ${anio}`" />
-        <Kpi etiqueta="Ganancia Real" :valor="soles(datos.ganancia_anio?.ganancia ?? 0)" destacado
-             :detalle="`${porcentaje(datos.ganancia_anio?.margen_pct ?? 0)} de margen real`" />
+        <Kpi etiqueta="Inventario (Costo)" icono="productos" :valor="soles(datos.inventario?.inventario_costo)" detalle="Valorización al costo" />
+        <Kpi etiqueta="Inventario (Venta)" icono="billetera" :valor="soles(datos.inventario?.inventario_venta)" detalle="Valor de venta disponible" />
+        <Kpi etiqueta="Ventas Totales" icono="tendencia" :valor="soles(datos.ganancia_anio?.ingresos ?? 0)" :detalle="`Acumulado · ${anio}`"
+             :tendencia="tendenciaMensual(datos.ganancia_por_mes, 'ingresos')" />
+        <Kpi etiqueta="Ganancia Real" icono="objetivo" :valor="soles(datos.ganancia_anio?.ganancia ?? 0)" destacado
+             :detalle="`${porcentaje(datos.ganancia_anio?.margen_pct ?? 0)} de margen real`"
+             :tendencia="tendenciaMensual(datos.ganancia_por_mes, 'ganancia')" />
       </div>
       <div v-if="esAdministrador" class="separador"></div>
 
@@ -73,7 +75,7 @@ import { computed, onMounted, ref } from 'vue';
 import { inicioApi } from '@/api';
 import { useSesion } from '@/stores/sesion';
 import { useNotificaciones } from '@/stores/notificaciones';
-import { soles, porcentaje, fecha, MESES } from '@/utils/formato';
+import { soles, porcentaje, fecha, MESES, MESES_LARGOS, tendenciaMensual } from '@/utils/formato';
 import Tarjeta from '@/components/ui/Tarjeta.vue';
 import Insignia from '@/components/ui/Insignia.vue';
 import Kpi from '@/components/ui/Kpi.vue';
@@ -87,11 +89,14 @@ const anio = new Date().getFullYear();
 const fechaHoy = new Date().toLocaleDateString('es-PE', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const SERIES = [
-  { campo: 'ingresos', nombre: 'Ingresos', color: '#1B7F79' },
-  { campo: 'ganancia', nombre: 'Ganancias', color: '#93CDB9' },
+  { campo: 'ingresos', nombre: 'Ingresos' },
+  { campo: 'ganancia', nombre: 'Ganancias' },
 ];
+const capitalizar = (t) => t[0].toUpperCase() + t.slice(1);
 const grupos = computed(() =>
-  (datos.value?.ganancia_por_mes ?? []).map((m) => ({ etiqueta: MESES[m.mes - 1], datos: m })),
+  (datos.value?.ganancia_por_mes ?? []).map((m) => ({
+    etiqueta: MESES[m.mes - 1], titulo: `${capitalizar(MESES_LARGOS[m.mes - 1])} ${anio} · ${m.estado}`, datos: m,
+  })),
 );
 
 onMounted(async () => {
@@ -106,7 +111,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-.fecha-hoy { background: #fff; border: 1px solid var(--linea); border-radius: 8px; padding: 9px 14px; font-size: 12.5px; color: var(--gris); white-space: nowrap; }
+.fecha-hoy { background: var(--superficie); border: 1px solid var(--linea); border-radius: 8px; padding: 9px 14px; font-size: 12.5px; color: var(--gris); white-space: nowrap; }
 .lista { list-style: none; margin: 0; padding: 0; }
 .lista li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
 .lista li:last-child { border-bottom: 0; }

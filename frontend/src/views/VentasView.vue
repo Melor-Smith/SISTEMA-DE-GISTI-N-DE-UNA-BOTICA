@@ -280,8 +280,8 @@ onMounted(() => {
 .buscador { position: relative; margin-bottom: 14px; }
 .buscador > svg { position: absolute; right: 12px; top: 12px; color: var(--gris); }
 .resultados {
-  position: absolute; z-index: 10; left: 0; right: 0; top: 46px; background: #fff; border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .14); max-height: 320px; overflow-y: auto; padding: 6px;
+  position: absolute; z-index: 10; left: 0; right: 0; top: 46px; background: var(--superficie-alta); border-radius: 10px;
+  box-shadow: var(--sombra-flotante); max-height: 320px; overflow-y: auto; padding: 6px;
 }
 .resultados button {
   width: 100%; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; padding: 10px; border-radius: 8px;
@@ -293,7 +293,7 @@ onMounted(() => {
 .cantidad { width: 80px; }
 .precio { width: 110px; }
 .pie-venta {
-  margin-top: 20px; background: #fff; border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 22px;
+  margin-top: 20px; background: var(--superficie); border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 22px;
   display: flex; justify-content: space-between; align-items: center; gap: 16px;
 }
 .pie-venta div { display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }

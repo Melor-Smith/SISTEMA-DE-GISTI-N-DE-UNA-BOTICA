@@ -17,10 +17,14 @@
     </div>
 
     <div class="rejilla rejilla-4">
-      <Kpi etiqueta="Ingresos Totales" :valor="soles(resumenAnio?.ingresos ?? 0)" :detalle="`Descuentos: ${soles(resumenAnio?.descuentos ?? 0)}`" />
-      <Kpi etiqueta="Costo de Ventas" :valor="soles(resumenAnio?.costo_ventas ?? 0)" :detalle="`${resumenAnio?.comprobantes ?? 0} comprobantes`" />
-      <Kpi etiqueta="Ganancia Neta" :valor="soles(resumenAnio?.ganancia ?? 0)" destacado :detalle="`${resumenAnio?.meses_cerrados ?? 0} meses cerrados · ${resumenAnio?.meses_abiertos ?? 0} abiertos`" />
-      <Kpi etiqueta="Margen Real" :valor="porcentaje(resumenAnio?.margen_pct ?? 0)" destacado />
+      <Kpi etiqueta="Ingresos Totales" icono="tendencia" :valor="soles(resumenAnio?.ingresos ?? 0)" :detalle="`Descuentos: ${soles(resumenAnio?.descuentos ?? 0)}`"
+           :tendencia="tendenciaMensual(mensual, 'ingresos')" />
+      <Kpi etiqueta="Costo de Ventas" icono="billetera" :valor="soles(resumenAnio?.costo_ventas ?? 0)" :detalle="`${resumenAnio?.comprobantes ?? 0} comprobantes`" />
+      <Kpi etiqueta="Ganancia Neta" icono="objetivo" :valor="soles(resumenAnio?.ganancia ?? 0)" destacado
+           :detalle="`${resumenAnio?.meses_cerrados ?? 0} meses cerrados · ${resumenAnio?.meses_abiertos ?? 0} abiertos`"
+           :tendencia="tendenciaMensual(mensual, 'ganancia')" />
+      <Kpi etiqueta="Margen Real" icono="porcentaje" :valor="porcentaje(resumenAnio?.margen_pct ?? 0)" destacado
+           :tendencia="tendenciaMensual(mensual, 'margen_pct', true)" />
     </div>
 
     <div class="separador"></div>
@@ -131,7 +135,7 @@
 import { computed, onMounted, reactive, ref } from 'vue';
 import { reportesApi } from '@/api';
 import { useNotificaciones } from '@/stores/notificaciones';
-import { soles, porcentaje, fecha, MESES, MESES_LARGOS, descargarCsv } from '@/utils/formato';
+import { soles, porcentaje, fecha, MESES, MESES_LARGOS, descargarCsv, tendenciaMensual } from '@/utils/formato';
 import Tarjeta from '@/components/ui/Tarjeta.vue';
 import Insignia from '@/components/ui/Insignia.vue';
 import Icono from '@/components/ui/Icono.vue';
@@ -141,9 +145,10 @@ import GraficoBarras from '@/components/ui/GraficoBarras.vue';
 
 const avisos = useNotificaciones();
 const SERIES = [
-  { campo: 'ingresos', nombre: 'Ingresos', color: '#1B7F79' },
-  { campo: 'ganancia', nombre: 'Ganancias', color: '#93CDB9' },
+  { campo: 'ingresos', nombre: 'Ingresos' },
+  { campo: 'ganancia', nombre: 'Ganancias' },
 ];
+const capitalizar = (t) => t[0].toUpperCase() + t.slice(1);
 const PESTANAS = { mensual: 'Mensual', anual: 'Anual', productos: 'Por producto', promociones: 'Por promoción', precios: 'Historial de precios' };
 const TITULOS = computed(() => ({
   mensual: `Detalle de Ganancias por Mes - ${anio.value}`, anual: 'Ganancias por Año', productos: 'Ganancias por Producto',
@@ -163,8 +168,10 @@ const anios = computed(() => {
   return lista.includes(anio.value) ? lista : [...lista, anio.value].sort();
 });
 const resumenAnio = computed(() => anual.value.find((a) => a.anio === anio.value));
-const gruposMes = computed(() => mensual.value.map((m) => ({ etiqueta: MESES[m.mes - 1], datos: m })));
-const gruposAnio = computed(() => anual.value.map((a) => ({ etiqueta: String(a.anio), datos: a })));
+const gruposMes = computed(() => mensual.value.map((m) => ({
+  etiqueta: MESES[m.mes - 1], titulo: `${capitalizar(MESES_LARGOS[m.mes - 1])} ${m.anio} · ${m.estado}`, datos: m,
+})));
+const gruposAnio = computed(() => anual.value.map((a) => ({ etiqueta: String(a.anio), titulo: `Año ${a.anio}`, datos: a })));
 
 async function cargarMensual() {
   try {

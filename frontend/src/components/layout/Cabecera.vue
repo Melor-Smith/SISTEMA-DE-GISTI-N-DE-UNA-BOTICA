@@ -4,6 +4,7 @@
       <Icono nombre="menu" />
     </button>
     <span class="titulo">BOTICA BRISAS - Gestión de Inventario y Ventas</span>
+    <InterruptorTema />
 
     <div class="usuario" @click="abierto = !abierto">
       <div class="avatar">{{ iniciales }}</div>
@@ -25,6 +26,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import Icono from '@/components/ui/Icono.vue';
+import InterruptorTema from '@/components/ui/InterruptorTema.vue';
 import { useSesion } from '@/stores/sesion';
 
 defineEmits(['alternar-menu']);
@@ -46,8 +48,8 @@ async function cerrarSesion() {
 
 <style scoped>
 .cabecera {
-  height: 64px; background: #fff; border-bottom: 1px solid var(--linea); display: flex; align-items: center;
-  padding: 0 28px; gap: 12px; position: sticky; top: 0; z-index: 20;
+  height: 64px; background: var(--cabecera-bg); backdrop-filter: blur(12px); border-bottom: 1px solid var(--linea); display: flex; align-items: center;
+  padding: 0 28px; gap: 18px; position: sticky; top: 0; z-index: 20;
 }
 .titulo { flex: 1; font-size: 15px; color: var(--titulo); }
 .usuario { display: flex; align-items: center; gap: 12px; cursor: pointer; position: relative; color: var(--gris); }
@@ -59,7 +61,7 @@ async function cerrarSesion() {
 .datos strong { color: var(--titulo); font-size: 13.5px; font-weight: 600; }
 .datos small { font-size: 11.5px; }
 .menu {
-  position: absolute; right: 0; top: 52px; background: #fff; border-radius: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, .14);
+  position: absolute; right: 0; top: 52px; background: var(--superficie-alta); border-radius: 10px; box-shadow: var(--sombra-flotante);
   min-width: 210px; padding: 12px; cursor: default;
 }
 .menu p { margin: 0 0 10px; font-size: 13px; color: var(--titulo); }

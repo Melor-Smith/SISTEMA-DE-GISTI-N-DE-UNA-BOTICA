@@ -225,8 +225,8 @@ onMounted(async () => {
 <style scoped>
 .selector { position: relative; }
 .resultados {
-  position: absolute; z-index: 10; left: 0; right: 0; top: 46px; background: #fff; border-radius: 10px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .14); max-height: 320px; overflow-y: auto; padding: 6px;
+  position: absolute; z-index: 10; left: 0; right: 0; top: 46px; background: var(--superficie-alta); border-radius: 10px;
+  box-shadow: var(--sombra-flotante); max-height: 320px; overflow-y: auto; padding: 6px;
 }
 .resultados button {
   width: 100%; display: flex; align-items: center; gap: 12px; border: 0; background: transparent; padding: 10px; border-radius: 8px;

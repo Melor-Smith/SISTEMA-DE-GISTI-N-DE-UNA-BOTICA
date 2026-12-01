@@ -67,6 +67,15 @@ src/
 
 El menú se arma con las pantallas que envía el backend para cada rol. Si alguien intenta abrir una pantalla que no le corresponde, vuelve al inicio, y PostgreSQL rechaza igual cualquier operación no permitida.
 
+## Tema claro y oscuro
+
+El interruptor sol/luna de la cabecera (y del login) cambia entre los dos temas. La elección se guarda en el navegador y, la primera vez, sigue la preferencia del sistema.
+
+- `estilos/base.css` define las dos paletas sobre las mismas variables (`--superficie`, `--titulo`, `--primario`…). El modo oscuro se activa con `<html data-tema="oscuro">`.
+- Los componentes solo usan variables, nunca colores fijos.
+- En estilos `scoped`, las reglas propias del modo oscuro se escriben como `:root[data-tema='oscuro'] .clase { … }`. **No** uses `:global(:root[…]) .clase`: Vue descarta la parte `.clase` y la regla termina aplicándose a toda la página.
+- Las tendencias de los indicadores («↓ 8,6 % Nov vs Oct») se calculan con los datos reales de `v_ganancia_mensual` (`tendenciaMensual` en `utils/formato.js`).
+
 ## Reglas de diseño del código
 
 - **Las reglas de negocio no se repiten aquí.** El precio, la promoción, el stock, el costo y la ganancia los calcula la base de datos. El frontend envía la venta con `precio_unitario` vacío, salvo que el técnico escriba un descuento manual, y luego muestra lo que guardó la base.

@@ -268,7 +268,7 @@ onMounted(async () => {
 .agregar .producto { flex: 2; min-width: 240px; }
 .agregar .chico { flex: 0 0 120px; min-width: 110px; }
 .pie-recepcion {
-  margin-top: 20px; background: #fff; border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 22px;
+  margin-top: 20px; background: var(--superficie); border-radius: var(--radio); box-shadow: var(--sombra); padding: 18px 22px;
   display: flex; align-items: center; gap: 22px;
 }
 .pie-recepcion .aviso { flex: 1; margin: 0; }

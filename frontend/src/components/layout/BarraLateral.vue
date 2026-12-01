@@ -58,7 +58,7 @@ const gruposVisibles = computed(() =>
 
 <style scoped>
 .barra {
-  width: 240px; flex-shrink: 0; background: var(--sidebar); color: #fff; display: flex; flex-direction: column;
+  width: 240px; flex-shrink: 0; background: linear-gradient(180deg, var(--sidebar), var(--sidebar-2)); color: #fff; border-right: 1px solid var(--borde-tarjeta); display: flex; flex-direction: column;
   padding: 26px 16px 22px; position: sticky; top: 0; height: 100vh; overflow-y: auto; z-index: 40;
 }
 .marca { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; padding: 0 8px; }
@@ -70,13 +70,14 @@ nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
   color: rgba(255, 255, 255, .9); text-decoration: none; font-size: 15px; transition: background .15s;
 }
 .enlace:hover { background: rgba(255, 255, 255, .08); }
-.enlace.activo { background: var(--nav-activo); color: #fff; font-weight: 600; }
+.enlace.activo { background: var(--nav-activo); color: #fff; font-weight: 600; box-shadow: inset 3px 0 0 #8fe3c7; }
+:root[data-tema='oscuro'] .enlace.activo { box-shadow: inset 3px 0 0 #4fd6b1, 0 0 20px rgba(31, 163, 134, .25); }
 footer { border-top: 1px solid rgba(255, 255, 255, .18); padding: 16px 8px 0; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
 footer strong { font-size: 12.5px; }
 footer span { opacity: .8; }
 footer small { opacity: .65; font-size: 11px; }
 @media (max-width: 900px) {
   .barra { position: fixed; left: 0; transform: translateX(-100%); transition: transform .2s; }
-  :global(.menu-abierto) .barra { transform: none; }
+  .menu-abierto .barra { transform: none; }
 }
 </style>

@@ -225,7 +225,7 @@ onMounted(async () => {
 .filtro { width: 200px; }
 .lotes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .lote { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--linea); border-radius: 10px; font-size: 13.5px; }
-.lote.vencido { background: var(--error-bg); border-color: #f5c2c0; }
+.lote.vencido { background: var(--error-bg); border-color: var(--error-borde); }
 .lote small { color: var(--gris); }
 .total-lotes { text-align: right; margin: 14px 0 0; font-size: 14px; }
 </style>

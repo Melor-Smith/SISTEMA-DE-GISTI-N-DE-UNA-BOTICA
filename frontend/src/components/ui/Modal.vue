@@ -28,8 +28,9 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPulsar));
 </script>
 
 <style scoped>
-.fondo { position: fixed; inset: 0; background: rgba(15, 40, 38, 0.45); display: grid; place-items: center; z-index: 50; padding: 20px; }
-.modal { background: #fff; border-radius: 14px; width: 100%; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2); max-height: 92vh; display: flex; flex-direction: column; }
+@keyframes abrir { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+.fondo { position: fixed; inset: 0; background: rgba(5, 20, 18, 0.55); backdrop-filter: blur(3px); display: grid; place-items: center; z-index: 50; padding: 20px; }
+.modal { background: var(--superficie-alta); border-radius: 14px; width: 100%; box-shadow: var(--sombra-flotante); animation: abrir .2s ease-out; max-height: 92vh; display: flex; flex-direction: column; }
 header { display: flex; justify-content: space-between; align-items: center; padding: 18px 22px 8px; }
 header h2 { font-size: 18px; }
 .contenido { padding: 8px 22px 18px; overflow-y: auto; }

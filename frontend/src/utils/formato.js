@@ -26,6 +26,25 @@ export const hoy = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
+/**
+ * Tendencia del último mes frente al anterior, con datos reales.
+ * meses: filas de v_ganancia_mensual ordenadas. Devuelve null si hay menos de dos.
+ * puntos=true compara en puntos porcentuales (para el margen).
+ */
+export function tendenciaMensual(meses, campo, puntos = false) {
+  if (!meses || meses.length < 2) return null;
+  const actual = meses[meses.length - 1];
+  const anterior = meses[meses.length - 2];
+  const a = Number(actual[campo]) || 0;
+  const b = Number(anterior[campo]) || 0;
+  if (!puntos && b === 0) return null;
+  return {
+    valor: puntos ? a - b : ((a - b) / b) * 100,
+    unidad: puntos ? 'pts' : '%',
+    texto: `${MESES[actual.mes - 1]} vs ${MESES[anterior.mes - 1]}`,
+  };
+}
+
 /** Descarga una tabla como CSV (se abre en Excel). */
 export function descargarCsv(nombre, filas, columnas) {
   const escapar = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;

@@ -36,6 +36,10 @@ const ICONOS = {
   basura: ['M3 6h18', 'M8 6V4h8v2', 'M19 6l-1 14H6L5 6'],
   llave: ['M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z', 'M12 11v10', 'M12 17h3', 'M12 21h3'],
   menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  tendencia: ['m3 17 6-6 4 4 8-8', 'M14 7h7v7'],
+  billetera: ['M3 7h15a3 3 0 0 1 3 3v7a3 3 0 0 1-3 3H3V7Z', 'M3 7l13-4v4', 'M17 14h.01'],
+  objetivo: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z', 'M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z', 'M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z'],
+  porcentaje: ['M19 5 5 19', 'M6.5 9a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z', 'M17.5 20a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'],
 };
 
 const trazos = computed(() => ICONOS[props.nombre] ?? ICONOS.info);

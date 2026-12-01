@@ -1,5 +1,5 @@
 <template>
-  <span class="insignia" :class="clase"><slot>{{ texto }}</slot></span>
+  <span class="insignia" :class="clase"><i v-if="clase !== 'neutro'" class="punto"></i><slot>{{ texto }}</slot></span>
 </template>
 
 <script setup>
@@ -27,11 +27,13 @@ const clase = computed(() => {
 
 <style scoped>
 .insignia {
-  display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em;
-  padding: 4px 9px; border-radius: 4px; white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.02em; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
 }
+.punto { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+:root[data-tema='oscuro'] .punto { box-shadow: 0 0 8px currentColor; }
 .ok { background: var(--ok-bg); color: var(--ok); }
 .alerta { background: var(--alerta-bg); color: var(--alerta); }
 .error { background: var(--error-bg); color: var(--error); }
-.neutro { background: #edf2f1; color: var(--gris); }
+.neutro { background: var(--segmentado-bg); color: var(--gris); border: 1px solid var(--linea); }
 </style>
