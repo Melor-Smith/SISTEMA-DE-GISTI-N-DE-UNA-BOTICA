@@ -17,7 +17,9 @@ class VerificarRol
     {
         $usuario = $request->user();
         if ($usuario === null || ! in_array($usuario->rol, $roles, true)) {
-            throw new ApiException(403, 'Esta opción es solo para el administrador.');
+            throw new ApiException(403, $roles === ['RECEPCIONISTA']
+                ? 'Esta operación la registra el personal técnico con su propia cuenta.'
+                : 'Esta opción es solo para el administrador.');
         }
 
         return $next($request);

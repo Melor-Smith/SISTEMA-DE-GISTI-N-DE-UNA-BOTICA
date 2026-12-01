@@ -49,6 +49,8 @@ class AdministradorTest extends TestCase
             'categorias' => [6],
         ])->assertCreated()->assertJsonPath('vigente', true)->assertJsonPath('alcance.0.tipo', 'CATEGORIA')->json();
 
+        // La venta la registra un técnico (el administrador no atiende ventas)
+        $this->cambiarA('ltorres');
         $venta = $this->postJson('/api/ventas', [
             'tipo_comprobante' => 'BOLETA',
             'numero_comprobante' => $this->numeroUnico('B002'),
@@ -58,6 +60,7 @@ class AdministradorTest extends TestCase
         $this->assertEqualsWithDelta(23.40, $venta['lineas'][0]['precio_unitario'], 0.001);
         $this->assertSame($promo['nombre'], $venta['lineas'][0]['promocion']);
 
+        $this->cambiarA('duena');
         $this->postJson("/api/promociones/{$promo['id_promocion']}/cancelar")->assertOk()->assertJsonPath('estado', 'CANCELADA');
     }
 
@@ -80,6 +83,31 @@ class AdministradorTest extends TestCase
 
         $this->cerrarSesion();
         $this->postJson('/api/auth/login', ['usuario' => $nombre, 'clave' => 'ClaveSegura1'])->assertUnauthorized();
+    }
+
+    public function test_crear_tecnico_con_su_empleado_en_un_paso_y_su_nombre_aparece_al_vender(): void
+    {
+        $nombre = 'tec'.random_int(1000, 9999);
+        $this->postJson('/api/usuarios', [
+            'usuario' => $nombre, 'clave' => 'ClaveSegura1', 'rol' => 'RECEPCIONISTA',
+            'empleado' => ['dni' => (string) random_int(10000000, 99999999), 'nombre_empleado' => 'Carla Pinedo Ríos', 'cargo' => 'Técnica de farmacia'],
+        ])->assertCreated()->assertJsonPath('nombre_empleado', 'Carla Pinedo Ríos')->assertJsonPath('cargo', 'Técnica de farmacia');
+
+        $this->cerrarSesion();
+        $this->postJson('/api/auth/login', ['usuario' => $nombre, 'clave' => 'ClaveSegura1'])->assertOk()
+            ->assertJsonPath('nombre', 'Carla Pinedo Ríos')->assertJsonPath('rol_etiqueta', 'Técnico');
+        $this->postJson('/api/ventas', [
+            'tipo_comprobante' => 'BOLETA', 'numero_comprobante' => $this->numeroUnico('B004'),
+            'lineas' => [['id_lote' => 5, 'cantidad' => 1]],
+        ])->assertCreated()->assertJsonPath('vendedor', 'Carla Pinedo Ríos');
+    }
+
+    public function test_el_administrador_no_registra_ventas(): void
+    {
+        $this->postJson('/api/ventas', [
+            'tipo_comprobante' => 'BOLETA', 'numero_comprobante' => $this->numeroUnico('B005'),
+            'lineas' => [['id_lote' => 5, 'cantidad' => 1]],
+        ])->assertForbidden()->assertJsonPath('mensaje', 'Esta operación la registra el personal técnico con su propia cuenta.');
     }
 
     public function test_el_administrador_no_puede_desactivarse_a_si_mismo(): void

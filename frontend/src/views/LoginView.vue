@@ -1,44 +1,56 @@
 <template>
-  <div class="login">
-    <section class="panel">
-      <div class="marca">
-        <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#fff" /></svg>
-        <span>BOTICA BRISAS</span>
-      </div>
-      <div>
-        <h1>Gestión de inventario y ventas</h1>
-        <p>Controla lotes, vencimientos, recepciones, ventas y ganancias de la botica en un solo lugar.</p>
-      </div>
-      <small>Tingo María · Perú</small>
-    </section>
+  <div class="login" :style="{ '--portada': `url(${portada})` }">
+    <div class="fondo" aria-hidden="true"></div>
+    <div class="tema"><InterruptorTema /></div>
 
-    <section class="formulario-login">
-      <div class="tema"><InterruptorTema /></div>
-      <form @submit.prevent="ingresar">
+    <main class="centro">
+      <header class="marca">
+        <h1>
+          <svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v7h7v6h-7v7H9v-7H2V9h7z" fill="#fff" /></svg>
+          BOTICA BRISAS
+        </h1>
+        <p>Gestión farmacéutica inteligente</p>
+        <span class="lugar">Tingo María · Perú</span>
+      </header>
+
+      <form class="tarjeta-login" @submit.prevent="ingresar">
         <h2>Iniciar sesión</h2>
-        <p class="texto-gris">Ingresa con tu usuario de la botica.</p>
+        <p class="sub">Ingresa con tu usuario de la botica.</p>
 
         <div class="campo">
           <label for="usuario">Usuario</label>
-          <input id="usuario" v-model.trim="usuario" class="control" autocomplete="username" required autofocus />
+          <div class="con-icono">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" /><circle cx="12" cy="7" r="4" />
+            </svg>
+            <input id="usuario" v-model.trim="usuario" class="control" autocomplete="username" required autofocus />
+          </div>
         </div>
         <div class="campo">
           <label for="clave">Contraseña</label>
-          <input id="clave" v-model="clave" class="control" type="password" autocomplete="current-password" required />
+          <div class="con-icono">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+            <input id="clave" v-model="clave" class="control" :type="verClave ? 'text' : 'password'" autocomplete="current-password" required />
+            <button type="button" class="ver" :aria-label="verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'" @click="verClave = !verClave">
+              {{ verClave ? 'Ocultar' : 'Ver' }}
+            </button>
+          </div>
         </div>
 
         <p v-if="error" class="aviso aviso-error">{{ error }}</p>
 
-        <button class="boton" type="submit" :disabled="enviando">{{ enviando ? 'Ingresando…' : 'Ingresar' }}</button>
-
-        <div v-if="cuentasPrueba" class="pruebas">
-          <p>Cuentas de prueba</p>
-          <button v-for="c in CUENTAS" :key="c.usuario" type="button" class="chip" @click="usar(c)">
-            {{ c.usuario }} · {{ c.rol }}
-          </button>
-        </div>
+        <button class="boton ingresar" type="submit" :disabled="enviando">
+          {{ enviando ? 'Ingresando…' : 'Ingresar' }}
+          <svg v-if="!enviando" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="m10 17 5-5-5-5" /><path d="M15 12H3" />
+          </svg>
+        </button>
       </form>
-    </section>
+
+      <footer class="pie">© {{ anio }} Botica Brisas · Cuidamos de tu bienestar</footer>
+    </main>
   </div>
 </template>
 
@@ -47,6 +59,9 @@ import { ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useSesion } from '@/stores/sesion';
 import InterruptorTema from '@/components/ui/InterruptorTema.vue';
+// Foto del área de almacenamiento de la Botica Brisas (informe, Figura 1).
+// Para cambiarla, reemplace src/assets/portada-login.jpg y vuelva a compilar.
+import portada from '@/assets/portada-login.jpg';
 
 const { entrar } = useSesion();
 const router = useRouter();
@@ -54,22 +69,10 @@ const ruta = useRoute();
 
 const usuario = ref('');
 const clave = ref('');
+const verClave = ref(false);
 const error = ref('');
 const enviando = ref(false);
-
-// Solo si VITE_CUENTAS_PRUEBA=si (ver frontend/.env.example)
-const cuentasPrueba = import.meta.env.VITE_CUENTAS_PRUEBA === 'si';
-const CUENTAS = [
-  { usuario: 'duena', clave: 'Duena#2026', rol: 'Administrador' },
-  { usuario: 'ltorres', clave: 'Torres#2026', rol: 'Técnico' },
-  { usuario: 'mrios', clave: 'Rios#2026', rol: 'Técnico' },
-];
-
-function usar(c) {
-  usuario.value = c.usuario;
-  clave.value = c.clave;
-  ingresar();
-}
+const anio = new Date().getFullYear();
 
 async function ingresar() {
   error.value = '';
@@ -86,22 +89,59 @@ async function ingresar() {
 </script>
 
 <style scoped>
-.login { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(360px, 520px); min-height: 100vh; }
-.panel {
-  background: radial-gradient(700px 400px at 0% 100%, rgba(79, 214, 177, .18), transparent 60%), linear-gradient(160deg, var(--sidebar), var(--sidebar-2)); color: #fff; padding: 44px 56px;
-  display: flex; flex-direction: column; justify-content: space-between;
+.login { position: relative; min-height: 100vh; overflow: hidden; display: grid; place-items: center; padding: 32px 20px; }
+.fondo {
+  position: absolute; inset: -20px; z-index: 0;
+  background:
+    radial-gradient(900px 500px at 50% 45%, rgba(8, 40, 36, 0.35), rgba(4, 22, 20, 0.88) 75%),
+    linear-gradient(180deg, rgba(6, 48, 44, 0.72), rgba(4, 26, 24, 0.86)),
+    var(--portada) center / cover no-repeat;
+  filter: blur(2px) saturate(1.05);
+  transform: scale(1.04);
+  animation: acercar 18s ease-in-out infinite alternate;
 }
-.marca { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 20px; }
-.panel h1 { color: #fff; font-size: 38px; line-height: 1.15; max-width: 480px; font-weight: 600; }
-.panel p { opacity: .85; font-size: 16px; max-width: 460px; line-height: 1.5; }
-.panel small { opacity: .7; }
-.formulario-login { position: relative; display: grid; place-items: center; padding: 40px; background: var(--fondo-decorado); }
-form { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 16px; background: var(--superficie); padding: 32px; border-radius: 16px; box-shadow: var(--sombra); }
-.tema { position: absolute; top: 22px; right: 22px; }
-form h2 { font-size: 24px; }
-form > p { margin: -8px 0 4px; font-size: 14px; }
-.pruebas { border-top: 1px solid var(--linea); padding-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
-.pruebas p { width: 100%; margin: 0; font-size: 12px; color: var(--gris); }
-.pruebas .chip { border: 0; cursor: pointer; }
-@media (max-width: 900px) { .login { grid-template-columns: 1fr; } .panel { padding: 30px; gap: 20px; } .panel h1 { font-size: 26px; } }
+@keyframes acercar { from { transform: scale(1.04); } to { transform: scale(1.1); } }
+.tema { position: absolute; top: 22px; right: 22px; z-index: 2; }
+.centro { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 26px; animation: subir .6s ease-out; }
+@keyframes subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.marca { text-align: center; color: #fff; }
+.marca h1 {
+  display: flex; align-items: center; justify-content: center; gap: 14px; color: #fff; font-size: 40px; font-weight: 700; letter-spacing: .02em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, .45);
+}
+.marca p { margin: 6px 0 12px; font-size: 20px; color: rgba(255, 255, 255, .92); text-shadow: 0 2px 12px rgba(0, 0, 0, .4); }
+.lugar {
+  display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; color: #fff;
+  background: rgba(255, 255, 255, .16); border: 1px solid rgba(255, 255, 255, .25); backdrop-filter: blur(6px);
+}
+
+/* Tarjeta de vidrio: oscura en el tema oscuro, clara en el tema claro */
+.tarjeta-login {
+  width: 100%; display: flex; flex-direction: column; gap: 16px; padding: 28px 28px 30px; border-radius: 18px;
+  background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+:root[data-tema='oscuro'] .tarjeta-login {
+  background: rgba(10, 26, 24, 0.58); border-color: rgba(143, 227, 199, 0.22);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 40px rgba(31, 163, 134, 0.12);
+}
+.tarjeta-login h2 { font-size: 24px; }
+.sub { margin: -10px 0 2px; font-size: 14px; color: var(--gris); }
+.con-icono { position: relative; display: flex; align-items: center; }
+.con-icono > svg { position: absolute; left: 12px; color: var(--gris); pointer-events: none; }
+.con-icono .control { padding-left: 40px; padding-right: 64px; height: 44px; }
+.ver {
+  position: absolute; right: 8px; border: 0; background: transparent; color: var(--primario-texto); font-size: 12px; font-weight: 600;
+  cursor: pointer; padding: 6px 8px; border-radius: 6px;
+}
+.ver:hover { background: var(--fila-activa); }
+.ingresar { height: 46px; font-size: 15px; margin-top: 4px; }
+.pie { color: rgba(255, 255, 255, .7); font-size: 12px; text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+
+@media (max-width: 520px) {
+  .marca h1 { font-size: 30px; }
+  .marca p { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .fondo { animation: none; } }
 </style>

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\ApiException;
+use App\Repositories\CatalogoRepository;
 use App\Repositories\UsuarioRepository;
 use App\Support\BaseDatos\ContextoBaseDatos;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,7 @@ class UsuarioService
     public function __construct(
         private readonly ContextoBaseDatos $bd,
         private readonly UsuarioRepository $usuarios,
+        private readonly CatalogoRepository $catalogo,
     ) {}
 
     public function listar(): array
@@ -25,8 +27,12 @@ class UsuarioService
     {
         $hash = Hash::make($datos['clave']);
 
+        // Empleado y cuenta en una sola transacción: si falla la cuenta, no queda el empleado suelto.
         return $this->bd->ejecutar(function () use ($datos, $hash) {
-            $id = $this->usuarios->crear((int) $datos['id_empleado'], $datos['usuario'], $hash, $datos['rol']);
+            $idEmpleado = ! empty($datos['empleado'])
+                ? (int) $this->catalogo->crear('empleados', $datos['empleado'])['id_empleado']
+                : (int) $datos['id_empleado'];
+            $id = $this->usuarios->crear($idEmpleado, $datos['usuario'], $hash, $datos['rol']);
 
             return $this->usuarios->porId($id);
         });

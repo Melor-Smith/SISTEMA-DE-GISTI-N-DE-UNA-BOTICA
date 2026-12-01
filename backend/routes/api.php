@@ -40,7 +40,8 @@ Route::middleware(['auth:sanctum', 'cuenta.activa'])->group(function () {
     Route::get('/ventas', [VentaController::class, 'index']);
     Route::get('/ventas/siguiente-numero', [VentaController::class, 'siguienteNumero']);
     Route::get('/ventas/{id}', [VentaController::class, 'show'])->whereNumber('id');
-    Route::post('/ventas', [VentaController::class, 'store']);
+    // Las ventas las registra el técnico: su nombre queda como quien atendió.
+    Route::post('/ventas', [VentaController::class, 'store'])->middleware('rol:RECEPCIONISTA');
 
     Route::get('/recepciones', [RecepcionController::class, 'index']);
     Route::get('/recepciones/{id}', [RecepcionController::class, 'show'])->whereNumber('id');

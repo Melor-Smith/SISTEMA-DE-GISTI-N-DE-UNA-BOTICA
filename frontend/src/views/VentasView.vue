@@ -2,11 +2,17 @@
   <div class="pagina">
     <div class="pagina-titulo">
       <div>
-        <h1>Dispensación y ventas</h1>
-        <p>Registra comprobantes y dispensa productos por lote.</p>
+        <h1>{{ esAdministrador ? 'Ventas' : 'Dispensación y ventas' }}</h1>
+        <p>{{ esAdministrador ? 'Todas las ventas de la botica, con quién atendió cada una.' : 'Registra comprobantes y dispensa productos por lote.' }}</p>
       </div>
     </div>
 
+    <p v-if="esAdministrador" class="aviso">
+      <Icono nombre="info" :tamano="18" />Las ventas las registra el personal técnico con su propia cuenta: su nombre queda como quien atendió. Aquí puedes revisarlas y anularlas.
+    </p>
+
+    <!-- Registro de venta: solo el técnico -->
+    <template v-if="!esAdministrador">
     <!-- Comprobante recién registrado -->
     <Tarjeta v-if="registrada" :titulo="`Venta registrada · ${registrada.numero_comprobante}`"
              :subtitulo="`${registrada.tipo_comprobante} · ${fecha(registrada.fecha_venta, true)} · Atendió: ${registrada.vendedor}`">
@@ -88,6 +94,7 @@
           {{ guardando ? 'Registrando…' : 'Registrar Venta' }}
         </button>
       </div>
+    </template>
     </template>
 
     <div class="separador"></div>
@@ -270,7 +277,7 @@ async function anular() {
 }
 
 onMounted(() => {
-  cambiarTipo('BOLETA');
+  if (!esAdministrador.value) cambiarTipo('BOLETA');
   cargarVentas();
 });
 </script>

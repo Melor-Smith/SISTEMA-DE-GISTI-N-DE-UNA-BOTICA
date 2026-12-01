@@ -27,7 +27,7 @@ cd frontend && npm run dev      # abrir http://localhost:5173/app/
 
 Vite reenvía `/api` y `/sanctum` a Laravel, así la sesión y el token CSRF funcionan igual que en producción.
 
-En `frontend/.env`, `VITE_CUENTAS_PRUEBA=si` muestra en el login los botones de las cuentas de prueba. Ponlo en `no` antes de usar datos reales y vuelve a compilar.
+La foto de la portada del login es `src/assets/portada-login.jpg` (área de almacenamiento de la botica). Para cambiarla, reemplaza ese archivo y vuelve a compilar.
 
 ## Organización
 
